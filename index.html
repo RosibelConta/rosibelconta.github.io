@@ -119,6 +119,77 @@
   #toast.err{border-color:var(--danger);color:var(--danger);}
   #toast.ok{border-color:var(--accent);color:var(--accent);}
   input[type=file]{font-size:12.5px;color:var(--text-dim);}
+
+  /* ===== Tema Rosibel Acosta: claro, azul marino, letra más grande ===== */
+  :root{
+    --bg:#F3F5F9; --panel:#FFFFFF; --panel-2:#EEF2F8; --line:#D5DCE6;
+    --text:#14213A; --text-dim:#5A6779; --accent:#1F5FBF; --accent-dim:#5B8FD9;
+    --danger:#C23B32; --warn:#B7791F;
+    --side:#0F2847; --side-2:#173A63; --side-text:#E6EDF7; --side-dim:#A9B8CC; --gold:#E0B44C;
+  }
+  body{font-size:15px;}
+  #loginbox{width:400px;padding:34px;box-shadow:0 10px 30px rgba(15,40,71,.12);}
+  #loginbox h2{font-size:21px;color:var(--side);}
+  #loginbox .sub{font-family:var(--sans);font-size:14px;}
+  .field label{font-size:14px;}
+  .field input,.field select,.field textarea{font-size:15px;padding:11px 12px;background:#fff;}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(31,95,191,.15);}
+
+  #sidebar{width:280px;min-width:280px;background:var(--side);border-right:none;color:var(--side-text);}
+  #brand{padding:22px 20px 16px;border-bottom:1px solid rgba(255,255,255,.12);}
+  #brand .name{font-size:18px;line-height:1.25;color:#fff;}
+  #brand .sub{font-family:var(--sans);font-size:12.5px;color:var(--gold);margin-top:4px;}
+  #tenantpicker{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.12);}
+  #tenantpicker label{font-size:12px;color:var(--side-dim);}
+  #tenantpicker select{background:var(--side-2);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:14px;padding:9px 10px;}
+  #nav{padding:12px 10px;gap:6px;}
+  .navgroup{margin-bottom:6px;}
+  .navgroup-header{
+    font-size:13.5px;font-weight:700;letter-spacing:.4px;color:#fff;background:rgba(255,255,255,.07);
+    padding:12px 14px;border-radius:8px;border-left:4px solid var(--gold);
+  }
+  .navgroup-header:hover{background:rgba(255,255,255,.13);color:#fff;}
+  .navgroup-header::after{content:'▼';font-size:12px;color:var(--gold);}
+  .navgroup-header.collapsed{border-left-color:rgba(255,255,255,.25);}
+  .navgroup-header.collapsed::after{content:'▶';transform:none;color:var(--side-dim);}
+  .navgroup-items{margin:6px 0 4px 14px;padding-left:10px;border-left:2px solid rgba(255,255,255,.14);}
+  .navbtn{color:var(--side-dim);font-size:15px;padding:10px 12px;}
+  .navbtn::before{content:'›';display:inline-block;width:14px;color:rgba(255,255,255,.35);font-weight:700;}
+  .navbtn:hover{background:rgba(255,255,255,.08);color:#fff;}
+  .navbtn.active{background:#fff;color:var(--side);font-weight:700;}
+  .navbtn.active::before{color:var(--accent);}
+  #userbar{border-top:1px solid rgba(255,255,255,.12);color:var(--side-dim);font-size:13px;}
+  #userbar .who .nm{color:#fff;font-size:14px;}
+  #userbar .rolepill{color:var(--side);background:var(--gold);font-weight:700;}
+  #userbar button{color:var(--side-dim);font-size:13px;}
+  #userbar button:hover{color:var(--gold);}
+
+  #topbar{background:var(--panel);padding:18px 28px;box-shadow:0 1px 0 var(--line);}
+  #topbar h1{font-size:22px;color:var(--side);}
+  #content{padding:24px 28px;}
+  button.btn{font-size:14.5px;padding:9px 16px;background:#fff;}
+  button.btn:hover{border-color:var(--accent);color:var(--accent);}
+  button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+  button.btn.primary:hover{background:#174C9C;color:#fff;}
+  button.btn.small{font-size:13px;padding:5px 10px;}
+  table.grid{font-size:14px;background:var(--panel);}
+  table.grid th{background:var(--side);color:#fff;font-weight:600;padding:10px 12px;}
+  table.grid td{padding:9px 12px;}
+  table.grid tr:nth-child(even) td{background:#F8FAFD;}
+  table.grid tr:hover td{background:#E8F0FB;}
+  .pill{font-size:12px;}
+  .pill.contabilizado{background:rgba(31,95,191,.1);}
+  .card{box-shadow:0 2px 8px rgba(15,40,71,.06);}
+  .card h3{font-size:16.5px;color:var(--side);}
+  .kv .item .lbl{font-size:12.5px;}
+  .kv .item .val{font-size:22px;color:var(--side);}
+  #modal{width:680px;padding:26px;}
+  #modal h3{font-size:18px;color:var(--side);}
+  .lineRow select,.lineRow input{font-size:14px;padding:8px 9px;background:#fff;}
+  .empty{font-size:15px;}
+  .hint{font-size:13.5px;}
+  #toast{font-size:14px;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.12);}
+  #userbar .rolepill{font-family:var(--sans);}
 </style>
 </head>
 <body>
@@ -359,7 +430,9 @@ async function render(){
 }
 
 function addRefreshButton(actions){
+  if(actions.querySelector('[data-refresh]')) return;
   const btn = document.createElement('button');
+  btn.dataset.refresh = '1';
   btn.className = 'btn';
   btn.textContent = 'Actualizar';
   btn.style.marginRight = 'auto';
