@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Rosibel Acosta · Contabilidad</title>
+<style>
+  :root{
+    --bg:#10141A; --panel:#171D26; --panel-2:#1D2531; --line:#2A3341;
+    --text:#E7EBF0; --text-dim:#8A96A6; --accent:#3FB68A; --accent-dim:#2C7F62;
+    --danger:#E0645A; --warn:#D8A657;
+    --mono:'IBM Plex Mono','SF Mono',Consolas,monospace; --sans:'Inter',-apple-system,'Segoe UI',sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;display:flex;height:100vh;overflow:hidden;}
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-thumb{background:var(--line);border-radius:5px;}
+
+  #loginscreen{flex:1;display:flex;align-items:center;justify-content:center;}
+  #loginbox{width:340px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:28px;}
+  #loginbox h2{margin:0 0 4px;font-size:17px;}
+  #loginbox .sub{color:var(--text-dim);font-size:12.5px;margin-bottom:20px;font-family:var(--mono);}
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:12.5px;color:var(--text-dim);margin-bottom:6px;}
+  .field input, .field select, .field textarea{
+    width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--text);
+    padding:9px 11px;border-radius:6px;font-size:13.5px;font-family:var(--sans);
+  }
+  .field textarea{font-family:var(--mono);min-height:70px;resize:vertical;}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent-dim);}
+  #login-error{color:var(--danger);font-size:12.5px;margin-top:10px;display:none;}
+
+  #app{display:none;flex:1;min-width:0;}
+  #sidebar{width:220px;min-width:220px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;}
+  #brand{padding:18px 18px 12px;border-bottom:1px solid var(--line);}
+  #brand .name{font-size:15px;font-weight:600;}
+  #brand .sub{font-size:11px;color:var(--text-dim);margin-top:2px;font-family:var(--mono);}
+  #tenantpicker{padding:12px 14px;border-bottom:1px solid var(--line);}
+  #tenantpicker label{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-dim);display:block;margin-bottom:6px;}
+  #tenantpicker select{width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--text);padding:7px 8px;border-radius:6px;font-size:12.5px;}
+  #nav{padding:10px;display:flex;flex-direction:column;gap:2px;flex:1;overflow-y:auto;}
+  .navgroup{margin-bottom:4px;}
+  .navgroup-header{
+    font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-dim);
+    padding:10px 10px 6px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+    user-select:none;
+  }
+  .navgroup-header:hover{color:var(--text);}
+  .navgroup-header::after{content:'▾';font-size:9px;transition:transform .15s;}
+  .navgroup-header.collapsed::after{transform:rotate(-90deg);}
+  .navgroup-items{display:flex;flex-direction:column;gap:2px;}
+  .navgroup-items.collapsed{display:none;}
+  .navbtn{background:none;border:none;color:var(--text-dim);text-align:left;padding:9px 10px;border-radius:6px;font-size:13.5px;cursor:pointer;font-family:var(--sans);}
+  .navbtn:hover{background:var(--panel-2);color:var(--text);}
+  .navbtn.active{background:var(--panel-2);color:var(--accent);font-weight:600;}
+  #userbar{padding:12px 14px;border-top:1px solid var(--line);font-size:12px;display:flex;justify-content:space-between;align-items:center;color:var(--text-dim);gap:8px;}
+  #userbar .who{display:flex;flex-direction:column;gap:2px;overflow:hidden;}
+  #userbar .who .nm{color:var(--text);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;}
+  #userbar .rolepill{font-family:var(--mono);font-size:10px;text-transform:uppercase;color:var(--accent);background:rgba(63,182,138,.12);padding:1px 6px;border-radius:4px;width:fit-content;}
+  #userbar .btns{display:flex;flex-direction:column;gap:4px;align-items:flex-end;}
+  #userbar button{background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:11.5px;padding:0;}
+  #userbar button:hover{color:var(--accent);}
+  #userbar #logout-btn:hover{color:var(--danger);}
+
+  #main{flex:1;display:flex;flex-direction:column;min-width:0;}
+  #topbar{padding:16px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;}
+  #topbar h1{font-size:16px;margin:0;font-weight:600;}
+  #topbar .actions{display:flex;gap:8px;}
+  #content{flex:1;overflow:auto;padding:20px 24px;}
+
+  button.btn{background:var(--panel-2);border:1px solid var(--line);color:var(--text);padding:7px 13px;border-radius:6px;font-size:13px;cursor:pointer;font-family:var(--sans);}
+  button.btn:hover{border-color:var(--accent-dim);}
+  button.btn.primary{background:var(--accent);border-color:var(--accent);color:#0A1410;font-weight:600;}
+  button.btn.primary:hover{background:#4FD1AE;}
+  button.btn.danger{border-color:var(--danger);color:var(--danger);}
+  button.btn.danger:hover{background:rgba(224,101,90,.1);}
+  button.btn:disabled{opacity:.4;cursor:default;}
+  button.btn.small{padding:4px 9px;font-size:12px;}
+
+  table.grid{width:100%;border-collapse:collapse;font-size:12.5px;}
+  table.grid th{text-align:left;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line);color:var(--text-dim);font-weight:500;white-space:nowrap;position:sticky;top:0;}
+  table.grid td{padding:7px 10px;border-bottom:1px solid var(--line);}
+  table.grid tr:hover td{background:var(--panel-2);}
+  .mono{font-family:var(--mono);}
+  .pill{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:4px;background:var(--panel-2);color:var(--text-dim);}
+  .pill.pendiente{color:var(--warn);}
+  .pill.clasificado{color:var(--accent);}
+  .pill.contabilizado{color:var(--accent);background:rgba(63,182,138,.12);}
+  .pill.excepcion{color:var(--danger);}
+  .pill.abierta{color:var(--danger);}
+  .pill.resuelta{color:var(--accent);}
+
+  .cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;}
+  .card h3{margin:0 0 4px;font-size:14.5px;}
+  .card .meta{color:var(--text-dim);font-size:12px;font-family:var(--mono);}
+  .card .row{display:flex;justify-content:space-between;font-size:12.5px;margin-top:10px;}
+
+  .kv{display:flex;flex-wrap:wrap;gap:18px;margin-bottom:18px;}
+  .kv .item{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px;min-width:130px;}
+  .kv .item .lbl{font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.4px;}
+  .kv .item .val{font-size:18px;font-weight:600;margin-top:4px;}
+
+  #modalbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);align-items:center;justify-content:center;z-index:50;}
+  #modal{background:var(--panel);border:1px solid var(--line);border-radius:10px;width:600px;max-width:92vw;max-height:88vh;overflow-y:auto;padding:22px;}
+  #modal h3{margin:0 0 16px;font-size:15px;}
+  .modalactions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;}
+  .lineRow{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center;}
+  .lineRow select, .lineRow input{width:100%;background:var(--panel-2);border:1px solid var(--line);color:var(--text);padding:6px 8px;border-radius:6px;font-size:12.5px;}
+  .balancebar{display:flex;justify-content:space-between;padding:10px 0;font-family:var(--mono);font-size:13px;border-top:1px solid var(--line);margin-top:6px;}
+  .balancebar.ok{color:var(--accent);}
+  .balancebar.bad{color:var(--danger);}
+
+  .empty{color:var(--text-dim);font-size:13px;padding:40px 0;text-align:center;}
+  .hint{font-size:12px;color:var(--text-dim);line-height:1.5;margin-top:4px;}
+  #toast{position:fixed;bottom:20px;right:20px;background:var(--panel-2);border:1px solid var(--line);padding:11px 16px;border-radius:8px;font-size:13px;display:none;z-index:60;max-width:360px;}
+  #toast.err{border-color:var(--danger);color:var(--danger);}
+  #toast.ok{border-color:var(--accent);color:var(--accent);}
+  input[type=file]{font-size:12.5px;color:var(--text-dim);}
+</style>
+</head>
+<body>
+
+<div id="loginscreen">
+  <div id="loginbox">
+    <h2>Rosibel Acosta · Contabilidad</h2>
+    <div class="sub">Inicia sesión con tu cuenta</div>
+    <div class="field"><label>Correo</label><input id="login-email" type="email" autocomplete="username"></div>
+    <div class="field"><label>Contraseña</label><input id="login-pass" type="password" autocomplete="current-password"></div>
+    <button class="btn primary" id="login-btn" style="width:100%;">Entrar</button>
+    <div id="login-error"></div>
+  </div>
+</div>
+
+<div id="app">
+  <div id="sidebar">
+    <div id="brand"><div class="name">Rosibel Acosta · Contabilidad</div><div class="sub">panel de trabajo</div></div>
+    <div id="tenantpicker">
+      <label>Cliente activo</label>
+      <select id="tenant-select"></select>
+    </div>
+    <div id="nav">
+      <div class="navgroup">
+        <div class="navgroup-header" data-group="ventas">Ventas</div>
+        <div class="navgroup-items" data-group-items="ventas">
+          <button class="navbtn active" data-view="ventas_registrar">Registrar Venta</button>
+          <button class="navbtn" data-view="ventas_registradas">Ventas Registradas</button>
+          <button class="navbtn" data-view="ventas_config">Configuración de Ventas</button>
+          <button class="navbtn" data-view="cxc">Cuentas por Cobrar</button>
+        </div>
+      </div>
+      <div class="navgroup">
+        <div class="navgroup-header" data-group="finanzas">Área de Finanzas</div>
+        <div class="navgroup-items" data-group-items="finanzas">
+          <button class="navbtn" data-view="estados">Estados Financieros</button>
+          <button class="navbtn" data-view="inventario">Inventario</button>
+          <button class="navbtn" data-view="balanza">Balanza de Comprobación</button>
+        </div>
+      </div>
+      <div class="navgroup">
+        <div class="navgroup-header" data-group="contabilidad">Área de Contabilidad</div>
+        <div class="navgroup-items" data-group-items="contabilidad">
+          <button class="navbtn" data-view="dtes">Documentos DTE (compras y otros)</button>
+          <button class="navbtn" data-view="excepciones">Excepciones</button>
+          <button class="navbtn" data-view="asientos">Asientos manuales</button>
+          <button class="navbtn" data-view="diario">Libro Diario</button>
+          <button class="navbtn" data-view="mayor">Libro Mayor</button>
+          <button class="navbtn" data-view="libro_compras">Libro de Compras</button>
+          <button class="navbtn" data-view="libro_ventas_cf">Libro Ventas Consumidor Final</button>
+          <button class="navbtn" data-view="libro_ventas_ccf">Libro Ventas Crédito Fiscal</button>
+        </div>
+      </div>
+      <div class="navgroup">
+        <div class="navgroup-header" data-group="config">Configuración</div>
+        <div class="navgroup-items" data-group-items="config">
+          <button class="navbtn" data-view="apertura">Saldos de apertura</button>
+          <button class="navbtn" data-view="cuentas">Plan de cuentas</button>
+          <button class="navbtn" data-view="reglas">Reglas de Clasificación</button>
+          <button class="navbtn" data-view="compras_config">Configuración de Compras</button>
+          <button class="navbtn" data-view="clientes">Clientes</button>
+        </div>
+      </div>
+    </div>
+    <div id="userbar">
+      <div class="who"><span class="nm" id="userbar-name">—</span><span class="rolepill" id="userbar-role">—</span></div>
+      <div class="btns">
+        <button id="change-pass-btn">Cambiar clave</button>
+        <button id="logout-btn">Salir</button>
+      </div>
+    </div>
+  </div>
+  <div id="main">
+    <div id="topbar"><h1 id="viewtitle">Documentos DTE</h1><div class="actions" id="topactions"></div></div>
+    <div id="content"></div>
+  </div>
+</div>
+
+<div id="modalbg"><div id="modal"></div></div>
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+const SUPABASE_URL = 'https://bfncggypsqujwseynfcn.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmbmNnZ3lwc3F1andzZXluZmNuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyOTYzNjcsImV4cCI6MjExMjg3MjM2N30.soPqzkYUI5jQNh4yJl7eQGL-9W6q8s034wkRDot3N1o';
+const LS_SESSION = 'rosibel_session';
+
+let session = JSON.parse(localStorage.getItem(LS_SESSION) || 'null');
+let profile = null;
+let tenants = [];
+let activeTenantId = null;
+let accounts = []; // cuentas del tenant activo (movimiento)
+let view = 'dtes';
+
+function toast(msg,type){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className=type||''; t.style.display='block';
+  clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',3800);
+}
+
+// ---------- Auth ----------
+async function login(email,password){
+  const res = await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=password',{
+    method:'POST', headers:{'apikey':SUPABASE_ANON_KEY,'Content-Type':'application/json'},
+    body: JSON.stringify({email,password})
+  });
+  const data = await res.json();
+  if(!res.ok) throw new Error(data.error_description || data.msg || 'Credenciales inválidas');
+  session = data;
+  localStorage.setItem(LS_SESSION, JSON.stringify(session));
+}
+function logout(){ localStorage.removeItem(LS_SESSION); location.reload(); }
+
+async function loadProfile(){
+  const rows = await pg(`profiles?select=id,role,full_name&id=eq.${session.user.id}`);
+  profile = rows[0] || null;
+}
+
+async function pg(path,opts){
+  opts = opts || {};
+  const headers = Object.assign({
+    'apikey': SUPABASE_ANON_KEY,
+    'Authorization': 'Bearer ' + (session?session.access_token:SUPABASE_ANON_KEY),
+    'Content-Type': 'application/json'
+  }, opts.headers||{});
+  const res = await fetch(SUPABASE_URL+'/rest/v1/'+path, Object.assign({},opts,{headers}));
+  if(!res.ok){ const body = await res.text(); throw new Error(body || res.statusText); }
+  const ct = res.headers.get('content-type')||'';
+  if(ct.includes('application/json')) return res.json();
+  return res.text();
+}
+async function execSql(query){
+  const out = await pg('rpc/admin_exec_sql', {method:'POST', body: JSON.stringify({query})});
+  if(out && out.error) throw new Error(out.error);
+  return out;
+}
+
+document.getElementById('login-btn').onclick = async ()=>{
+  const email=document.getElementById('login-email').value.trim();
+  const pass=document.getElementById('login-pass').value;
+  const errEl=document.getElementById('login-error');
+  errEl.style.display='none';
+  try{ await login(email,pass); await boot(); }
+  catch(e){ errEl.textContent=e.message; errEl.style.display='block'; }
+};
+document.getElementById('login-pass').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('login-btn').click(); });
+document.getElementById('logout-btn').onclick = logout;
+document.getElementById('change-pass-btn').onclick = openChangePasswordModal;
+
+async function boot(){
+  if(!session){ showLogin(); return; }
+  try{
+    await loadProfile();
+    if(!profile) throw new Error('Tu usuario no tiene perfil asignado.');
+    await loadTenants();
+    showApp();
+  }catch(e){ toast(e.message,'err'); logout(); }
+}
+function showLogin(){ document.getElementById('loginscreen').style.display='flex'; document.getElementById('app').style.display='none'; }
+function showApp(){
+  document.getElementById('loginscreen').style.display='none';
+  document.getElementById('app').style.display='flex';
+  document.getElementById('userbar-name').textContent = profile.full_name || session.user.email;
+  document.getElementById('userbar-role').textContent = profile.role;
+  setView('ventas_registrar');
+}
+
+// ---------- Tenants ----------
+async function loadTenants(){
+  tenants = await pg('tenants?select=*&order=nombre.asc');
+  const sel = document.getElementById('tenant-select');
+  sel.innerHTML = tenants.map(t=>`<option value="${t.id}">${t.nombre}</option>`).join('') || '<option value="">Sin clientes aún</option>';
+  activeTenantId = tenants.length ? tenants[0].id : null;
+  sel.value = activeTenantId || '';
+  sel.onchange = async ()=>{ activeTenantId = sel.value; await loadAccounts(); render(); };
+  await loadAccounts();
+}
+async function loadAccounts(){
+  if(!activeTenantId){ accounts=[]; return; }
+  accounts = await pg(`tenant_accounts?select=id,codigo,nombre,tipo_niif,naturaleza&tenant_id=eq.${activeTenantId}&es_movimiento=eq.true&order=codigo.asc`);
+}
+function acctOptions(selectedId){
+  return '<option value="">— sin asignar —</option>' + accounts.map(a=>
+    `<option value="${a.id}" ${a.id===selectedId?'selected':''}>${a.codigo} · ${a.nombre}</option>`).join('');
+}
+
+function setView(v){
+  view = v;
+  document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active', b.dataset.view===v));
+  const titles = {ventas_registrar:'Registrar Venta', ventas_registradas:'Ventas Registradas', ventas_config:'Configuración de Ventas', cxc:'Cuentas por Cobrar', dtes:'Documentos DTE (compras y otros)', excepciones:'Excepciones', inventario:'Inventario', asientos:'Asientos manuales', diario:'Libro Diario', mayor:'Libro Mayor', balanza:'Balanza de Comprobación', libro_compras:'Libro de Compras', libro_ventas_cf:'Libro de Ventas — Consumidor Final', libro_ventas_ccf:'Libro de Ventas — Crédito Fiscal', estados:'Estados Financieros', apertura:'Saldos de apertura', cuentas:'Plan de cuentas', reglas:'Reglas de Clasificación', compras_config:'Configuración de Compras', clientes:'Clientes'};
+  document.getElementById('viewtitle').textContent = titles[v];
+  render();
+}
+document.querySelectorAll('.navbtn').forEach(b=> b.onclick = ()=> setView(b.dataset.view));
+document.querySelectorAll('.navgroup-header').forEach(h=>{
+  h.onclick = ()=>{
+    h.classList.toggle('collapsed');
+    document.querySelector(`.navgroup-items[data-group-items="${h.dataset.group}"]`).classList.toggle('collapsed');
+  };
+});
+
+function requireTenant(){
+  if(!activeTenantId){
+    document.getElementById('content').innerHTML = '<div class="empty">Crea o selecciona un cliente primero, en la sección "Clientes".</div>';
+    return false;
+  }
+  return true;
+}
+
+async function render(){
+  const content = document.getElementById('content');
+  const actions = document.getElementById('topactions');
+  actions.innerHTML = '';
+  if(view==='clientes') await renderClientes(content, actions);
+  else if(!requireTenant()) return;
+  else if(view==='dtes') await renderDtes(content, actions);
+  else if(view==='ventas_registrar') await renderVentasRegistrar(content, actions);
+  else if(view==='ventas_registradas') await renderVentasRegistradas(content, actions);
+  else if(view==='ventas_config') await renderVentasConfig(content, actions);
+  else if(view==='cxc') await renderCxC(content, actions);
+  else if(view==='reglas') await renderReglas(content, actions);
+  else if(view==='compras_config') await renderComprasConfig(content, actions);
+  else if(view==='excepciones') await renderExcepciones(content, actions);
+  else if(view==='inventario') await renderInventario(content, actions);
+  else if(view==='asientos') await renderAsientos(content, actions);
+  else if(view==='diario') await renderDiario(content, actions);
+  else if(view==='mayor') await renderMayor(content, actions);
+  else if(view==='balanza') await renderBalanza(content, actions);
+  else if(view==='libro_compras') await renderLibroCompras(content, actions);
+  else if(view==='libro_ventas_cf') await renderLibroVentasCF(content, actions);
+  else if(view==='libro_ventas_ccf') await renderLibroVentasCCF(content, actions);
+  else if(view==='estados') await renderEstados(content, actions);
+  else if(view==='apertura') await renderApertura(content, actions);
+  else if(view==='cuentas') await renderCuentas(content, actions);
+  addRefreshButton(actions);
+}
+
+function addRefreshButton(actions){
+  const btn = document.createElement('button');
+  btn.className = 'btn';
+  btn.textContent = 'Actualizar';
+  btn.style.marginRight = 'auto';
+  btn.onclick = render;
+  actions.insertBefore(btn, actions.firstChild);
+}
+
+// Auto-actualización cada 25s mientras no haya un modal abierto (para no interrumpir lo que se está escribiendo)
+setInterval(()=>{
+  const appVisible = document.getElementById('app').style.display === 'flex';
+  const modalOpen = document.getElementById('modalbg').style.display === 'flex';
+  if(appVisible && !modalOpen) render();
+}, 25000);
+
+// ---------- Clientes ----------
+async function renderClientes(content, actions){
+  actions.innerHTML = `<button class="btn primary" id="new-tenant-btn">+ Nuevo cliente</button>`;
+  document.getElementById('new-tenant-btn').onclick = openTenantModal;
+  content.innerHTML = '<div class="empty">Cargando…</div>';
+  const fp = await pg('fiscal_profiles?select=tenant_id,regimen_iva,giro');
+  const fpMap = Object.fromEntries(fp.map(f=>[f.tenant_id,f]));
+  if(!tenants.length){ content.innerHTML = '<div class="empty">Aún no tienes clientes. Crea el primero.</div>'; return; }
+  content.innerHTML = `<div class="cardgrid">` + tenants.map(t=>{
+    const f = fpMap[t.id] || {};
+    return `<div class="card">
+      <h3>${t.nombre}</h3>
+      <div class="meta">${t.nit} · ${t.tipo_persona}</div>
+      <div class="row"><span>Régimen IVA</span><span>${f.regimen_iva||'—'}</span></div>
+      <div class="row"><span>Giro</span><span>${f.giro||'—'}</span></div>
+      <div class="row"><span>Estado</span><span class="pill ${t.activo?'clasificado':'excepcion'}">${t.activo?'activo':'inactivo'}</span></div>
+      <div style="margin-top:12px;"><button class="btn small" data-id="${t.id}" data-name="${t.nombre}">Cargar plan de cuentas</button></div>
+    </div>`;
+  }).join('') + '</div>';
+  content.querySelectorAll('button[data-id]').forEach(b=>{
+    b.onclick = () => seedAccounts(b.dataset.id, b.dataset.name);
+  });
+}
+
+function openTenantModal(){
+  const modal = document.getElementById('modal');
+  modal.innerHTML = `
+    <h3>Nuevo cliente</h3>
+    <div class="field"><label>Nombre</label><input id="t-nombre"></div>
+    <div class="field"><label>NIT</label><input id="t-nit"></div>
+    <div class="field"><label>Tipo de persona</label>
+      <select id="t-tipo"><option value="natural">Natural</option><option value="juridica">Jurídica</option></select>
+    </div>
+    <div class="field"><label>Slug (identificador corto, sin espacios)</label><input id="t-slug"></div>
+    <div class="field"><label>Régimen IVA</label>
+      <select id="t-regimen"><option value="contribuyente">Contribuyente</option><option value="no_inscrito">No inscrito</option></select>
+    </div>
+    <div class="field"><label>NRC (si es contribuyente)</label><input id="t-nrc"></div>
+    <div class="field"><label>Giro</label><input id="t-giro"></div>
+    <div class="modalactions">
+      <button class="btn" id="modal-cancel">Cancelar</button>
+      <button class="btn primary" id="modal-save">Crear cliente</button>
+    </div>`;
+  document.getElementById('modalbg').style.display='flex';
+  document.getElementById('modal-cancel').onclick = closeModal;
+  document.getElementById('modal-save').onclick = saveTenant;
+}
+async function saveTenant(){
+  const nombre = document.getElementById('t-nombre').value.trim();
+  const nit = document.getElementById('t-nit').value.trim();
+  const tipo_persona = document.getElementById('t-tipo').value;
+  const slug = document.getElementById('t-slug').value.trim();
+  const regimen_iva = document.getElementById('t-regimen').value;
+  const nrc = document.getElementById('t-nrc').value.trim();
+  const giro = document.getElementById('t-giro').value.trim();
+  if(!nombre || !nit || !slug){ toast('Nombre, NIT y slug son obligatorios','err'); return; }
+  try{
+    const created = await pg('tenants', {method:'POST', body: JSON.stringify({nombre,nit,tipo_persona,slug}), headers:{'Prefer':'return=representation'}});
+    const tenantId = created[0].id;
+    await pg('fiscal_profiles', {method:'POST', body: JSON.stringify({tenant_id:tenantId, regimen_iva, nrc: nrc||null, giro}), headers:{'Prefer':'return=minimal'}});
+    toast('Cliente creado','ok');
+    closeModal();
+    await loadTenants();
+    document.getElementById('tenant-select').value = tenantId;
+    activeTenantId = tenantId;
+    await loadAccounts();
+    setView('clientes');
+  }catch(e){ toast('Error creando cliente: '+e.message,'err'); }
+}
+
+async function seedAccounts(tenantId, name){
+  const templates = await pg('coa_templates?select=id,nombre&order=nombre.asc');
+  if(!templates.length){ toast('No hay plantillas de catálogo disponibles','err'); return; }
+  const modal = document.getElementById('modal');
+  modal.innerHTML = `
+    <h3>Cargar plan de cuentas — ${name}</h3>
+    <div class="field"><label>Plantilla</label>
+      <select id="tpl-select">${templates.map(t=>`<option value="${t.id}">${t.nombre}</option>`).join('')}</select>
+    </div>
+    <p class="hint">Esto solo se puede hacer una vez por cliente.</p>
+    <div class="modalactions">
+      <button class="btn" id="modal-cancel">Cancelar</button>
+      <button class="btn primary" id="modal-save">Cargar</button>
+    </div>`;
+  document.getElementById('modalbg').style.display='flex';
+  document.getElementById('modal-cancel').onclick = closeModal;
+  document.getElementById('modal-save').onclick = async ()=>{
+    try{
+      const templateId = document.getElementById('tpl-select').value;
+      const out = await pg('rpc/admin_seed_tenant_accounts', {method:'POST', body: JSON.stringify({p_tenant_id: tenantId, p_template_id: templateId})});
+      if(out.error){ toast(out.error,'err'); return; }
+      toast(`Plan de cuentas cargado (${out.cuentas_creadas} cuentas)`,'ok');
+      closeModal();
+      if(tenantId===activeTenantId) await loadAccounts();
+    }catch(e){ toast('Error: '+e.message,'err'); }
+  };
+}
+
+// ---------- DTE ----------
+async function renderDtes(content, actions){
+  actions.innerHTML = `
+    <input type="file" id="dte-file" accept="application/json" style="display:none;">
+    <button class="btn" id="manual-sale-btn">+ Venta con documento físico</button>
+    <button class="btn primary" id="upload-dte-btn">+ Subir DTE (JSON)</button>
+  `;
+  document.getElementById('upload-dte-btn').onclick = ()=> document.getElementById('dte-file').click();
+  document.getElementById('dte-file').onchange = handleDteFile;
+  document.getElementById('manual-sale-btn').onclick = openManualSaleModal;
+
+  content.innerHTML = '<div class="empty">Cargando…</div>';
+  const docs = await pg(`dte_documents?select=*&tenant_id=eq.${activeTenantId}&order=fecha_emision.desc`);
+  if(!docs.length){ content.innerHTML = '<div class="empty">Sin documentos para este cliente. Sube un DTE o registra una venta con documento físico.</div>'; return; }
+  content.innerHTML = `<table class="grid"><thead><tr>
+    <th>Fecha</th><th>Tipo</th><th>N° control</th><th>Contraparte</th><th>Monto</th><th>Estado</th><th></th>
+  </tr></thead><tbody>` + docs.map(d=>`
+    <tr>
+      <td class="mono">${d.fecha_emision||''}</td>
+      <td class="mono">${d.tipo_dte||''}${d.raw_json===null?' (físico)':''}</td>
+      <td class="mono">${d.numero_control||''}</td>
+      <td>${d.nombre_receptor && d.nombre_receptor!==d.nombre_emisor ? d.nombre_receptor : (d.nombre_emisor||'')}</td>
+      <td class="mono">$${Number(d.monto_total||0).toFixed(2)}</td>
+      <td><span class="pill ${d.estado}">${d.estado}</span></td>
+      <td><button class="btn small" data-id="${d.id}">Ver / clasificar</button></td>
+    </tr>`).join('') + '</tbody></table>';
+  content.querySelectorAll('button[data-id]').forEach(b=> b.onclick = ()=> openDteDetail(b.dataset.id));
+}
+
+async function openManualSaleModal(){
+  const invItems = await pg(`inventory_items?select=id,nombre,existencia_actual&tenant_id=eq.${activeTenantId}&order=nombre.asc`);
+  const modal = document.getElementById('modal');
+  modal.innerHTML = `
+    <h3>Venta con documento físico</h3>
+    <p class="hint">Elige el producto de cada línea directo aquí para que quede vinculado al inventario desde ya. Después, al "Completar venta" en el área de Ventas, se descuenta y se genera el asiento.</p>
+    <div class="field"><label>Fecha</label><input id="ms-fecha" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+    <div class="field"><label>Tipo de documento</label>
+      <select id="ms-tipo"><option value="01">Factura (consumidor final)</option><option value="03">Comprobante de Crédito Fiscal</option></select>
+    </div>
+    <div class="field"><label>N° de documento (correlativo físico)</label><input id="ms-numero"></div>
+    <div class="field"><label>Nombre del cliente</label><input id="ms-cliente" placeholder="Consumidor final si no aplica"></div>
+    <div class="field"><label>NIT/NRC del cliente (solo si es Crédito Fiscal)</label><input id="ms-nit-cliente"></div>
+    <p class="hint" id="ms-precio-hint">El precio unitario que captures a continuación se entiende <strong>con IVA incluido</strong> (Factura a consumidor final).</p>
+    <div id="ms-items-container"></div>
+    <button class="btn small" id="ms-add-item-btn">+ Agregar ítem</button>
+    <div class="modalactions">
+      <button class="btn" id="modal-cancel">Cancelar</button>
+      <button class="btn primary" id="modal-save">Guardar venta</button>
+    </div>`;
+  document.getElementById('modalbg').style.display='flex';
+  document.getElementById('modal-cancel').onclick = closeModal;
+  document.getElementById('ms-add-item-btn').onclick = ()=> addManualSaleItemRow(invItems);
+  document.getElementById('modal-save').onclick = saveManualSale;
+  document.getElementById('ms-tipo').onchange = (e)=> actualizarPistaPrecioVenta(e.target.value);
+  addManualSaleItemRow(invItems);
+}
+function actualizarPistaPrecioVenta(tipo){
+  const hint = document.getElementById('ms-precio-hint');
+  const esCF = tipo === '03';
+  hint.innerHTML = esCF
+    ? 'El precio unitario que captures a continuación se entiende <strong>sin IVA (neto)</strong> — el sistema calcula y desglosa el IVA aparte, como en un Crédito Fiscal.'
+    : 'El precio unitario que captures a continuación se entiende <strong>con IVA incluido</strong> (Factura a consumidor final).';
+  document.querySelectorAll('.ms-precio').forEach(inp=>{
+    inp.placeholder = esCF ? 'Precio unit. (sin IVA)' : 'Precio unit. (con IVA)';
+  });
+}
+function addManualSaleItemRow(invItems){
+  const c = document.getElementById('ms-items-container');
+  const row = document.createElement('div');
+  row.className = 'lineRow';
+  row.style.gridTemplateColumns = '1.4fr 1.4fr 0.8fr 0.9fr 0.9fr auto';
+  const prodOptions = '<option value="">— sin vincular a inventario —</option>' + (invItems||[]).map(p=>
+    `<option value="${p.id}" data-nombre="${p.nombre}">${p.nombre} (existencia: ${Number(p.existencia_actual).toFixed(2)})</option>`).join('');
+  const tipoActual = document.getElementById('ms-tipo') ? document.getElementById('ms-tipo').value : '01';
+  const placeholderPrecio = tipoActual==='03' ? 'Precio unit. (sin IVA)' : 'Precio unit. (con IVA)';
+  row.innerHTML = `
+    <select class="ms-producto">${prodOptions}</select>
+    <input class="ms-desc" type="text" placeholder="Descripción">
+    <input class="ms-cant" type="number" step="0.01" placeholder="Cantidad">
+    <input class="ms-precio" type="number" step="0.01" placeholder="${placeholderPrecio}">
+    <select class="ms-exenta"><option value="no">Gravada</option><option value="si">Exenta</option></select>
+    <button class="btn small danger" type="button">×</button>`;
+  row.querySelector('.ms-producto').onchange = (e)=>{
+    const opt = e.target.selectedOptions[0];
+    if(opt && opt.dataset.nombre) row.querySelector('.ms-desc').value = opt.dataset.nombre;
+  };
+  row.querySelector('button').onclick = ()=> row.remove();
+  c.appendChild(row);
+}
+async function saveManualSale(){
+  const fecha = document.getElementById('ms-fecha').value;
+  const tipo = document.getElementById('ms-tipo').value;
+  const esCF = tipo === '03';
+  const numero = document.getElementById('ms-numero').value.trim();
+  const clienteNombre = document.getElementById('ms-cliente').value.trim() || 'Consumidor final';
+  const clienteNit = document.getElementById('ms-nit-cliente').value.trim() || null;
+  const rows = document.querySelectorAll('#ms-items-container .lineRow');
+  const items = Array.from(rows).map(r=>{
+    const cantidad = parseFloat(r.querySelector('.ms-cant').value)||0;
+    const precioCapturado = parseFloat(r.querySelector('.ms-precio').value)||0;
+    const esExenta = r.querySelector('.ms-exenta').value === 'si';
+    const totalLinea = cantidad * precioCapturado;
+    // Crédito Fiscal: el precio capturado ya es neto (sin IVA) — no se divide.
+    // Factura/Consumidor Final: el precio capturado incluye IVA — se extrae dividiendo entre 1.13.
+    const gravada = esExenta ? 0 : (esCF ? totalLinea : totalLinea / 1.13);
+    const exenta = esExenta ? totalLinea : 0;
+    const productoId = r.querySelector('.ms-producto').value || null;
+    return { descripcion: r.querySelector('.ms-desc').value.trim(), cantidad, venta_gravada: gravada, venta_exenta: exenta, producto_id: productoId };
+  }).filter(it => it.descripcion && it.cantidad>0);
+  if(!items.length){ toast('Agrega al menos un ítem con descripción y cantidad','err'); return; }
+  const tenant = tenants.find(t=>t.id===activeTenantId);
+  const montoTotal = items.reduce((s,it)=> s + it.venta_gravada*1.13 + it.venta_exenta, 0);
+  try{
+    const created = await pg('dte_documents', {method:'POST', body: JSON.stringify({
+      tenant_id: activeTenantId,
+      codigo_generacion: null,
+      numero_control: numero || null,
+      tipo_dte: tipo,
+      ambiente: 'fisico',
+      fecha_emision: fecha,
+      tipo_operacion: 1,
+      nit_emisor: tenant ? tenant.nit : null,
+      nombre_emisor: tenant ? tenant.nombre : null,
+      nit_receptor: clienteNit,
+      nombre_receptor: clienteNombre,
+      contraparte_nit: clienteNit,
+      monto_total: montoTotal,
+      total_pagar: montoTotal,
+      raw_json: null,
+      estado: 'pendiente'
+    }), headers:{'Prefer':'return=representation'}});
+    const dteId = created[0].id;
+    const itemRows = items.map((it,idx)=>({ dte_id: dteId, num_item: idx+1, descripcion: it.descripcion, cantidad: it.cantidad, precio_uni: 0, venta_gravada: it.venta_gravada, venta_exenta: it.venta_exenta, producto_id: it.producto_id }));
+    await pg('dte_items', {method:'POST', body: JSON.stringify(itemRows), headers:{'Prefer':'return=minimal'}});
+    toast('Venta registrada con productos vinculados. Ve a "Completar venta" para descontar el inventario y generar el asiento.','ok');
+    closeModal();
+    openVentaDetailModal(dteId);
+  }catch(e){ toast('Error guardando venta: '+e.message,'err'); }
+}
+
+function handleDteFile(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    let json;
+    try{ json = JSON.parse(reader.result); }
+    catch(err){ toast('El archivo no es un JSON válido','err'); return; }
+    openDteImportModal(json);
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function openDteImportModal(json){
+  const ident = json.identificacion || {};
+  const emisor = json.emisor || {};
+  const receptor = json.receptor || {};
+  const resumen = json.resumen || {};
+  const items = json.cuerpoDocumento || [];
+  const modal = document.getElementById('modal');
+  modal.innerHTML = `
+    <h3>Confirmar datos del DTE</h3>
+    <p class="hint">Se extrajeron estos datos automáticamente del JSON. Revísalos y ajusta lo que haga falta.</p>
+    <div class="field"><label>Código de generación</label><input id="d-cg" value="${ident.codigoGeneracion||''}"></div>
+    <div class="field"><label>Número de control</label><input id="d-nc" value="${ident.numeroControl||''}"></div>
+    <div class="field"><label>Tipo DTE</label><input id="d-tipo" value="${ident.tipoDte||''}"></div>
+    <div class="field"><label>Ambiente</label><input id="d-amb" value="${ident.ambiente||'01'}"></div>
+    <div class="field"><label>Fecha emisión (AAAA-MM-DD)</label><input id="d-fecha" value="${ident.fecEmi||''}"></div>
+    <div class="field"><label>Hora emisión</label><input id="d-hora" value="${ident.horEmi||''}"></div>
+    <div class="field"><label>NIT emisor</label><input id="d-nite" value="${emisor.nit||''}"></div>
+    <div class="field"><label>Nombre emisor</label><input id="d-nome" value="${emisor.nombre||''}"></div>
+    <div class="field"><label>NIT receptor</label><input id="d-nitr" value="${receptor.nit||''}"></div>
+    <div class="field"><label>Nombre receptor</label><input id="d-nomr" value="${receptor.nombre||''}"></div>
+    <div class="field"><label>Monto total</label><input id="d-monto" value="${resumen.montoTotalOperacion||0}"></div>
+    <div class="field"><label>Total a pagar</label><input id="d-pagar" value="${resumen.totalPagar||resumen.montoTotalOperacion||0}"></div>
+    <p class="hint">${items.length} ítem(s) detectado(s) en el documento.</p>
+    <div class="modalactions">
+      <button class="btn" id="modal-cancel">Cancelar</button>
+      <button class="btn primary" id="modal-save">Guardar documento</button>
+    </div>`;
+  document.getElementById('modalbg').style.display='flex';
+  document.getElementById('modal-cancel').onclick = closeModal;
+  document.getElementById('modal-save').onclick = () => saveDte(json, items);
+}
+
+async function saveDte(rawJson, items){
+  const payload = {
+    tenant_id: activeTenantId,
+    codigo_generacion: document.getElementById('d-cg').value.trim(),
+    numero_control: document.getElementById('d-nc').value.trim(),
+    tipo_dte: document.getElementById('d-tipo').value.trim(),
+    ambiente: document.getElementById('d-amb').value.trim(),
+    fecha_emision: document.getElementById('d-fecha').value.trim(),
+    hora_emision: document.getElementById('d-hora').value.trim() || null,
+    tipo_operacion: 1,
+    nit_emisor: document.getElementById('d-nite').value.trim(),
+    nombre_emisor: document.getElementById('d-nome').value.trim(),
+    nit_receptor: document.getElementById('d-nitr').value.trim() || null,
+    nombre_receptor: document.getElementById('d-nomr').value.trim(),
+    contraparte_nit: document.getElementById('d-nite').value.trim(),
+    monto_total: parseFloat(document.getElementById('d-monto').value) || 0,
+    total_pagar: parseFloat(document.getElementById('d-pagar').value) || 0,
+    raw_json: rawJson,
+    estado: 'pendiente'
+  };
+  try{
+    const created = await pg('dte_documents', {method:'POST', body: JSON.stringify(payload), headers:{'Prefer':'return=representation'}});
+    const dteId = created[0].id;
+    if(items.length){
+      const itemRows = items.map(it => ({
+        dte_id: dteId,
+        num_item: it.numItem || 1,
+        codigo_cat: it.codigo || null,
+        descripcion: it.descripcion || '',
+        cantidad: it.cantidad || 1,
+        precio_uni: it.precioUni || 0,
+        venta_gravada: it.ventaGravada || 0,
+        venta_exenta: it.ventaExenta || 0
+      }));
+      await pg('dte_items', {method:'POST', body: JSON.stringify(itemRows), headers:{'Prefer':'return=minimal'}});
+    }
+    toast('Documento DTE guardado','ok');
+    closeModal();
+    render();
+  }catch(e){ toast('Error guardando DTE: '+e.message,'err'); }
+}
+
+// ---------- Área de Ventas ----------
+async function renderVentasRegistrar(content, actions){
+  actions.innerHTML = `
+    <input type="file" id="dte-file" accept="application/json" style="display:none;">
+    <button class="btn" id="manual-sale-btn">+ Venta con documento físico</button>
+    <button class="btn primary" id="upload-dte-btn">+ Subir DTE (JSON)</button>
+  `;
+  document.getElementById('upload-dte-btn').onclick = ()=> document.getElementById('dte-file').click();
+  document.getElementById('dte-file').onchange = handleDteFile;
+  document.getElementById('manual-sale-btn').onclick = openManualSaleModal;
+
+  content.innerHTML = '<div class="empty">Cargando…</div>';
+  const tenant = tenants.find(t=>t.id===activeTenantId);
+  const pendientes = await pg(`dte_documents?select=*&tenant_id=eq.${activeTenantId}&nit_emisor=eq.${tenant?tenant.nit:''}&estado=neq.contabilizado&order=fecha_emision.desc`);
+  if(!pendientes.length){
+    content.innerHTML = '<div class="empty">Sin ventas pendientes de completar. Usa los botones de arriba para registrar una nueva.</div>';
+    return;
+  }
+  content.innerHTML = `<p class="hint">Ventas registradas que todavía no tienen su asiento contable generado (falta vincular productos o generar el asiento).</p>
+    <table class="grid"><thead><tr><th>Fecha</th><th>Tipo</th><th>N° Documento</th><th>Cliente</th><th>Monto</th><th>Estado</th><th></th></tr></thead><tbody>` +
+    pendientes.map(d=>`<tr>
+      <td class="mono">${d.fecha_emision||''}</td><td class="mono">${d.tipo_dte||''}${d.raw_json===null?' (físico)':''}</td>
+      <td class="mono">${d.numero_control||''}</td><td>${d.nombre_receptor||'Consumidor final'}</td>
+      <td class="mono">$${Number(d.monto_total||0).toFixed(2)}</td><td><span class="pill ${d.estado}">${d.estado}</span></td>
+      <td><button class="btn small" data-id="${d.id}">Completar venta</button></td>
+    </tr>`).join('') + '</tbody></table>';
+  content.querySelectorAll('button[data-id]').forEach(b=> b.onclick = ()=> openVentaDetailModal(b.dataset.id));
+}
+
+async function renderVentasRegistradas(content, actions){
+  content.innerHTML = '<div class="empty">Cargando…</div>';
+  const tenant = tenants.find(t=>t.id===activeTenantId);
+  const docs = await pg(`dte_documents?select=*&tenant_id=eq.${activeTenantId}&nit_emisor=eq.${tenant?tenant.nit:''}&order=fecha_emision.desc`);
+  if(!docs.length){ content.innerHTML = '<div class="empty">Sin ventas registradas todavía para este cliente.</div>'; return; }
+  content.innerHTML = `<table class="grid"><thead><tr><th>Fecha</th><th>Tipo</th><th>N° Documento</th><th>Cliente</th><th>Monto</th><th>Estado</th><th></th></tr></thead><tbody>` +
+    docs.map(d=>`<tr>
+      <td class="mono">${d.fecha_emision||''}</td><td class="mono">${d.tipo_dte||''}${d.raw_json===null?' (físico)':''}</td>
+      <td class="mono">${d.numero_control||''}</td><td>${d.nombre_receptor||'Consumidor final'}</td>
+      <td class="mono">$${Number(d.monto_total||0).toFixed(2)}</td><td><span class="pill ${d.estado}">${d.estado}</span></td>
+      <td><button class="btn small" data-id="${d.id}">${d.estado==='contabilizado'?'Ver':'Completar'}</button></td>
+    </tr>`).join('') + '</tbody></table>';
+  content.querySelectorAll('button[data-id]').forEach(b=> b.onclick = ()=> openVentaDetailModal(b.dataset.id));
+}
+
+async function renderVentasConfig(content, actions){
+  content.innerHTML = '<div class="empty">Cargando…</div>';
+  const rows = await pg(`tenant_sales_config?select=*&tenant_id=eq.${activeTenantId}`);
+  const cfg = rows[0] || {};
+  content.innerHTML = `
+    <p class="hint">Estas cuentas se usan cada vez que generas el asiento de una venta: se abona a Ventas (y al IVA débito fiscal si aplica), según lo que tenga cada documento.</p>
+    <div class="field"><label>Cuenta de Ventas gravadas (Ingreso)</label><select id="cfg-gravadas">${acctOptions(cfg.cuenta_ventas_gravadas_id)}</select></div>
+    <div class="field"><label>Cuenta de Ventas exentas (Ingreso)</label><select id="cfg-exentas">${acctOptions(cfg.cuenta_ventas_exentas_id)}</select></div>
+    <div class="field"><label>Cuenta de IVA Débito Fiscal (Pasivo)</label><select id="cfg-iva">${acctOptions(cfg.cuenta_iva_debito_id)}</select></div>
+    <button class="btn primary" id="cfg-save">Guardar configuración</button>
+  `;
+  document.getElementById('cfg-save').onclick = async ()=>{
+    const payload = {
+      tenant_id: activeTenantId,
+      cuenta_ventas_gravadas_id: document.getElementById('cfg-gravadas').value || null,
+      cuenta_ventas_exentas_id: document.getElementById('cfg-exentas').value || null,
+      cuenta_iva_debito_id: document.getElementById('cfg-iva').value || null,
+      updated_at: new Date().toISOString()
+    };
+    try{
+      await pg('tenant_sales_config', {method:'POST', body: JSON.stringify(payload), headers:{'Prefer':'resolution=merge-duplicates,return=minimal'}});
+      toast('Configuración de ventas guardada','ok');
+    }catch(e){ toast('Error: '+e.message,'err'); }
+  };
+}
+
+// ---------- Cuentas por Cobrar ----------
+async function renderCxC(content, actions){
+  content.innerHTML = '<div class="empty">Cargando…</div>';
+  const docs = await pg(`dte_documents?select=*&tenant_id=eq.${activeTenantId}&condicion_pago=eq.credito&order=fecha_vencimiento.asc.nullslast`);
+  if(!docs.length){ content.innerHTML = '<div class="empty">Sin ventas al crédito registradas para este cliente.</div>'; return; }
+  const ids = docs.map(d=>d.id);
+  const cobros = await pg(`cobros?select=dte_id,monto&dte_id=in.(${ids.join(',')})`);
+  const cobradoPorDte = {};
+  cobros.forEach(c=>{ cobradoPorDte[c.dte_id] = (cobradoPorDte[c.dte_id]||0) + Number(c.monto); });
+
+  const hoy = new Date().toISOString().slice(0,10);
+  let totalPendiente = 0, totalVencido = 0;
+  const filas = docs.map(d=>{
+    const cobrado = cobradoPorDte[d.id] || 0;
+    const total = Number(d.total_pagar)||0;
+    const saldo = total - cobrado;
+    const vencida = d.fecha_vencimiento && d.fecha_vencimiento < hoy && saldo > 0.01;
+    if(saldo > 0.01){ totalPendiente += saldo; if(vencida) totalVencido += saldo; }
+    return {...d, cobrado, saldo, vencida};
+  });
+
+  content.innerHTML = `
+    <div class="kv">
+      <div class="item"><div class="lbl">Saldo total pendiente</div><div class="val">$${totalPendiente.toFixed(2)}</div></div>
+      <div class="item"><div class="lbl">Vencido</div><div class="val" style="color:var(--danger);">$${totalVencido.toFixed(2)}</div></div>
+    </div>
+    <table class="grid"><thead><tr><th>Cliente</th><th>N° Documento</th><th>Fecha</th><th>Vence</th><th>Total</th><th>Cobrado</th><th>Saldo</th><th></th></tr></thead><tbody>` +
+    filas.map(d=>`<tr>
+      <td>${d.nombre_receptor||''}</td><td class="mono">${d.numero_control||''}</td>
+      <td class="mono">${d.fecha_emision}</td>
+      <td class="mono">${d.fecha_vencimiento||'—'} ${d.vencida?'<span class="pill excepcion">vencida</span>':''}</td>
+      <td class="mono">$${Number(d.total_pagar).toFixed(2)}</td>
+      <td class="mono">$${d.cobrado.toFixed(2)}</td>
+      <td class="mono">${d.saldo>0.01?'$'+d.saldo.toFixed(2):'<span class="pill clasificado">saldada</span>'}</td>
+      <td>${d.saldo>0.01?`<button class="btn small" data-id="${d.id}" data-saldo="${d.saldo}" data-nombre="${(d.nombre_receptor||'').replace(/"/g,'')}">Registrar cobro</button>`:''}</td>
+    </tr>`).join('') + '</tbody></table>';
+  content.querySelectorAll('button[data-id]').forEach(b=>{
+    b.onclick = ()=> openCobroModal(b.dataset.id, parseFloat(b.dataset.saldo), b.dataset.nombre);
+  });
+}
+
+function openCobroModal(dteId, saldo, nombre){
+  const modal = document.getElementById('modal');
+  modal.innerHTML = `
+    <h3>Registrar cobro — ${nombre}</h3>
+    <p class="hint">Saldo pendiente: $${saldo.toFixed(2)}</p>
+    <div class="field"><label>Fecha del cobro</label><input id="cobro-fecha" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+    <div class="field"><label>Monto a cobrar</label><input id="cobro-monto" type="number" step="0.01" value="${saldo.toFixed(2)}"></div>
+    <div class="field"><label>¿Dónde entró el dinero? (Caja o Banco)</label><select id="cobro-cuenta">${acctOptions(null)}</select></div>
+    <div class="modalactions">
+      <button class="btn" id="modal-cancel">Cancelar</button>
+      <button class="btn primary" id="modal-save">Registrar cobro</button>
+    </div>`;
+  document.getElementById('modalbg').style.display='flex';
+  document.getElementById('modal-cancel').onclick = closeModal;
+  document.getElementById('modal-save').onclick = async ()=>{
+    const monto = parseFloat(document.getElementById('cobro-monto').value)||0;
+    const fecha = document.getElementById('cobro-fecha').value;
+    const cuenta = document.getElementById('cobro-cuenta').value;
+    if(monto<=0){ toast('El monto debe ser mayor a cero','err'); return; }
+    if(!cuenta){ toast('Selecciona la cuenta donde entró el dinero','err'); return; }
+    try{
+      const out = await pg('rpc/registrar_cobro', {method:'POST', body: JSON.stringify({p_dte_id:dteId, p_monto:monto, p_fecha:fecha, p_cuenta_cobro_id:cuenta})});
+      if(out.error){ toast(out.error,'err'); return; }
+      toast(`Cobro registrado. Saldo restante: $${Number(out.saldo_restante).toFixed(2)}`,'ok');
+      closeModal(); render();
+    }catch(e){ toast('Error: '+e.message,'err'); }
+  };
+}
+
+async function openVentaDetailModal(dteId){
+  const docs = await pg(`dte_documents?select=*&id=eq.${dteId}`);
+  const doc = docs[0];
+  const items = await pg(`dte_items?select=*&dte_id=eq.${dteId}&order=num_item.asc`);
+  const invItems = await pg(`inventory_items?select=id,nombre,existencia_actual&tenant_id=eq.${activeTenantId}&order=nombre.asc`);
+  const invOptions = (selectedId) => '<option value="">— no es de inventario —</option>' + invItems.map(p=>
+    `<option value="${p.id}" ${p.id===selectedId?'selected':''}>${p.nombre} (existencia: ${Number(p.existencia_actual).toFixed(2)})</option>`).join('');
+  const modal = document.getElementById('modal');
+  const yaContabilizada = doc.estado === 'contabilizado';
+  modal.innerHTML = `
+    <h3>${doc.nombre_receptor||'Consumidor final'} · ${doc.numero_control||''}</h3>
+    <p class="hint">${doc.fecha_emision} · $${Number(doc.monto_total).toFixed(2)} · <span class="pill ${doc.estado}">${doc.estado}</span></p>
+    <div id="venta-items-list"></div>
+    ${yaContabilizada ? `<p class="hint">Esta venta ya tiene su asiento contable generado${doc.condicion_pago?' · '+(doc.condicion_pago==='credito'?'Al crédito'+(doc.fecha_vencimiento?' (vence '+doc.fecha_vencimiento+')':''):'De contado'):''}.</p>` : `
+    <div class="field"><label>Condición de pago</label>
+      <select id="venta-condicion">
+        <option value="contado">Contado</option>
+        <option value="credito">Crédito</option>
+      </select>
+    </div>
+    <div class="field" id="venta-plazo-field" style="display:none;"><label>Plazo (días)</label><input id="venta-plazo" type="number" min="1" value="30"></div>
+    <div class="field"><label id="venta-cta-cobro-label">¿Con qué se cobró? (Caja o Banco)</label><select id="venta-cta-cobro">${acctOptions(null)}</select></div>
+    `}
+    <div class="modalactions">
+      <button class="btn" id="modal-cancel">Cerrar</button>
+      ${yaContabilizada ? '' : '<button class="btn danger" id="del-venta-btn">Eliminar venta</button>'}
+      ${yaContabilizada ? '' : '<button class="btn primary" id="gen-asiento-btn">Generar asiento de venta</button>'}
+    </div>`;
+  const delBtn = document.getElementById('del-venta-btn');
+  if(delBtn){
+    delBtn.onclick = async ()=>{
+      if(!confirm('¿Eliminar esta venta y sus ítems? Esta acción no se puede deshacer.')) return;
+      try{
+        await pg(`dte_items?dte_id=eq.${dteId}`, {method:'DELETE'});
+        await pg(`dte_documents?id=eq.${dteId}`, {method:'DELETE'});
+        toast('Venta eliminada','ok');
+        closeModal(); render();
+      }catch(e){ toast('Error eliminando: '+e.message,'err'); }
+    };
+  }
+  if(!yaContabilizada){
+    document.getElementById('venta-condicion').onchange = (e)=>{
+      const esCredito = e.target.value === 'credito';
+      document.getElementById('venta-plazo-field').style.display = esCredito ? 'block' : 'none';
+      document.getElementById('venta-cta-cobro-label').textContent = esCredito ? '¿A qué cuenta por cobrar / cliente se carga?' : '¿Con qué se cobró? (Caja o Banco)';
+    };
+  }
+  const list = document.getElementById('venta-items-list');
+  list.innerHTML = items.map(it => `
+    <div class="card" style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;">
+        <strong style="font-size:13px;">${it.descripcion}</strong>
+        <span class="mono">$${Number(it.venta_gravada+it.venta_exenta||0).toFixed(2)}</span>
+      </div>
+      <div class="field" style="margin-top:8px;margin-bottom:0;">
+        <label>Producto de inventario ${it.inventario_descargado?'<span class="pill clasificado">ya descargado</span>':''}</label>
+        <select data-item="${it.id}" class="venta-prod-select" ${it.inventario_descargado || yaContabilizada?'disabled':''}>${invOptions(it.producto_id)}</select>
+      </div>
+    </div>`).join('') || '<p class="hint">Este documento no tiene ítems.</p>';
+  list.querySelectorAll('.venta-prod-select').forEach(sel=>{
+    sel.onchange = async ()=>{
+      if(!sel.value) return;
+      try{
+        await pg(`dte_items?id=eq.${sel.dataset.item}`, {method:'PATCH', body: JSON.stringify({producto_id: sel.value}), headers:{'Prefer':'return=minimal'}});
+        toast('Producto vinculado','ok');
+      }catch(e){ toast('Error: '+e.message,'err'); }
+    };
+  });
+  document.getElementById('modalbg').style.display='flex';
+  document.getElementById('modal-cancel').onclick = closeModal;
+  const genBtn = document.getElementById('gen-asiento-btn');
+  if(genBtn){
+    genBtn.onclick = async ()=>{
+      const cuentaCobro = document.getElementById('venta-cta-cobro').value;
+      const condicion = document.getElementById('venta-condicion').value;
+      const plazo = condicion==='credito' ? (parseInt(document.getElementById('venta-plazo').value)||null) : null;
+      if(!cuentaCobro){ toast(condicion==='credito' ? 'Selecciona la cuenta por cobrar / cliente' : 'Selecciona con qué se cobró','err'); return; }
+      try{
+        const out = await pg('rpc/registrar_venta_contable', {method:'POST', body: JSON.stringify({p_dte_id: dteId, p_cuenta_cobro_id: cuentaCobro, p_condicion_pago: condicion, p_plazo_dias: plazo})});
+        if(out.error){ toast(out.error,'err'); return; }
+        toast(`Venta contabilizada (${condicion==='credito'?'al crédito':'de contado'}). Total: $${Number(out.total).toFixed(2)}${out.items_inventario_descargados?' · '+out.items_inventario_descargados+' producto(s) descontados del inventario':''}`,'ok');
+        closeModal(); render();
+      }catch(e){ toast('Error: '+e.message,'err'); }
+    };
+  }
+}
+
+async function aprenderReglaProveedor(nit, codigoCat, cuentaId){
+  try{
+    const existentes = await pg(`provider_rules?select=id,veces_usada&tenant_id=eq.${activeTenantId}&contraparte_nit=eq.${nit}&codigo_cat=eq.${codigoCat}`);
+    if(existentes.length){
+      await pg(`provider_rules?id=eq.${existentes[0].id}`, {method:'PATCH', body: JSON.stringify({cuenta_id: cuentaId, veces_usada: (existentes[0].veces_usada||0)+1, ultima_vez_usada: new Date().toISOString()}), headers:{'Prefer':'return=minimal'}});
+    } else {
+      await pg('provider_rules', {method:'POST', body: JSON.stringify({tenant_id: activeTenantId, contraparte_nit: nit, codigo_cat: codigoCat, cuenta_id: cuentaId, veces_usada: 1, ultima_vez_usada: new Date().toISOString(), creada_desde: 'clasificacion_manual'}), headers:{'Prefer':'return=minimal'}});
+    }
+  }catch(e){ /* no bloquear la clasificación si esto falla */ }
+}
+
+async function openDteDetail(dteId){
+  const docs = await pg(`dte_documents?select=*&id=eq.${dteId}`);
+  const doc = docs[0];
+  const items = await pg(`dte_items?select=*&dte_id=eq.${dteId}&order=num_item.asc`);
+  const invItems = await pg(`inventory_items?select=id,codigo,nombre,existencia_actual&tenant_id=eq.${activeTenantId}&order=nombre.asc`);
+  const invOptions = (selectedId) => '<option value="">— no es de inventario —</option>' + invItems.map(p=>
+    `<option value="${p.id}" ${p.id===selectedId?'selected':''}>${p.nombre} (existencia: ${Number(p.existencia_actual).toFixed(2)})</option>`).join('');
+
+  // Reglas de clasificación previa: reglas de proveedor (aprendidas) y palabras clave (configuradas por giro del cliente)
+  const [providerRules, keywordRules] = await Promise.all([
+    pg(`provider_rules?select=*&tenant_id=eq.${activeTenantId}&contraparte_nit=eq.${doc.nit_emisor||''}`),
+    pg(`keyword_rules?select=*&tenant_id=eq.${activeTenantId}&order=prioridad.desc`)
+  ]);
+  function sugerirCuenta(item){
+    const porProveedor = providerRules.find(r=>r.codigo_cat===item.codigo_cat);
+    if(porProveedor) return { cuentaId: porProveedor.cuenta_id, motivo: 'proveedor' };
+    const desc = (item.descripcion||'').toLowerCase();
+    for(const kr of keywordRules){
+      if(kr.keyword && desc.includes(kr.keyword.toLowerCase())){
+        const cta = accounts.find(a=>a.codigo===kr.cuenta_codigo);
+        if(cta) return { cuentaId: cta.id, motivo: 'palabra clave: "'+kr.keyword+'"' };
+      }
+    }
+    return null;
+  }
+
+  const modal = document.getElementById('modal');
+  const yaContabilizado = doc.estado === 'contabilizado';
+  modal.innerHTML = `
+    <h3>${doc.nombre_emisor} · ${doc.numero_control||''}</h3>
+    <p class="hint">${doc.fecha_emision} · $${Number(doc.monto_total).toFixed(2)} · <span class="pill ${doc.estado}">${doc.estado}</span></p>
+    <div id="dte-items-list"></div>
+    ${yaContabilizado ? '<p class="hint">Esta compra ya tiene su asiento contable generado.</p>' : `
+    <div class="field"><label>¿Cómo se pagó esta compra?</label><select id="compra-cta-pago">${acctOptions(null)}</select></div>
+    <p class="hint">Elige Proveedores/Cuentas por pagar si es al crédito, o Caja/Banco si ya se pagó.</p>
+    `}
+    <div class="modalactions">
+      <button class="btn" id="modal-cancel">Cerrar</button>
+      ${yaContabilizado ? '' : '<button class="btn primary" id="mark-done-btn">Generar asiento de compra</button>'}
+    </div>`;
+  const list = document.getElementById('dte-items-list');
+  list.innerHTML = items.map(it => {
+    const sugerencia = !it.cuenta_id ? sugerirCuenta(it) : null;
+    const cuentaPreseleccionada = it.cuenta_id || (sugerencia ? sugerencia.cuentaId : null);
+    return `
+    <div class="card" style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;">
+        <strong style="font-size:13px;">${it.descripcion}</strong>
+        <span class="mono">$${Number(it.venta_gravada+it.venta_exenta||0).toFixed(2)}</span>
+      </div>
+      <div class="field" style="margin-top:8px;margin-bottom:6px;">
+        <label>Cuenta contable ${sugerencia?`<span class="pill clasificado">sugerida por ${sugerencia.motivo}</span>`:''}</label>
+        <select data-item="${it.id}" data-codigo-cat="${it.codigo_cat||''}" class="dte-acct-select" ${yaContabilizado?'disabled':''}>${acctOptions(cuentaPreseleccionada)}</select>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label>Producto de inventario ${it.inventario_descargado?'<span class="pill clasificado">ya descargado</span>':''}</label>
+        <select data-item="${it.id}" class="dte-prod-select" ${it.inventario_descargado || yaContabilizado?'disabled':''}>${invOptions(it.producto_id)}</select>
+      </div>
+    </div>`;
+  }).join('') || '<p class="hint">Este documento no tiene ítems.</p>';
+  list.querySelectorAll('.dte-acct-select').forEach(sel=>{
+    sel.onchange = async ()=>{
+      try{
+        await pg(`dte_items?id=eq.${sel.dataset.item}`, {method:'PATCH', body: JSON.stringify({cuenta_id: sel.value || null, metodo_clasificacion:'manual'}), headers:{'Prefer':'return=minimal'}});
+        toast('Ítem clasificado','ok');
+        if(sel.value && sel.dataset.codigoCat && doc.nit_emisor){
+          await aprenderReglaProveedor(doc.nit_emisor, sel.dataset.codigoCat, sel.value);
+        }
+      }catch(e){ toast('Error: '+e.message,'err'); }
+    };
+  });
+  list.querySelectorAll('.dte-prod-select').forEach(sel=>{
+    sel.onchange = async ()=>{
+      if(!sel.value) return;
+      try{
+        await pg(`dte_items?id=eq.${sel.dataset.item}`, {method:'PATCH', body: JSON.stringify({producto_id: sel.value}), headers:{'Prefer':'return=minimal'}});
+        const out = await pg('rpc/registrar_salida_inventario', {method:'POST', body: JSON.stringify({p_dte_item_id: sel.dataset.item})});
+        if(out.error){ toast(out.error,'err'); return; }
+        toast(`Inventario descargado. Nueva existencia: ${Number(out.nueva_existencia).toFixed(2)}${out.asiento_generado?' · asiento contable generado':''}`,'ok');
+        openDteDetail(dteId);
+      }catch(e){ toast('Error: '+e.message,'err'); }
+    };
+  });
+  document.getElementById('modalbg').style.display='flex';
+  document.getElementById('modal-cancel').onclick = closeModal;
+  const markBtn = document.getElementById('mark-done-btn');
+  if(markBtn){
+    markBtn.onclick = async ()=>{
+      const cuentaPago = document.getElementById('compra-cta-pago').value;
+      if(!cuentaPago){ toast('Selecciona cómo se pagó esta compra','err'); return; }
+      try{
+        const out = await pg('rpc/registrar_compra_contable', {method:'POST', body: JSON.stringify({p_dte_id: dteId, p_cuenta_pago_id: cuentaPago})});
+        if(out.error){ toast(out.error,'err'); return; }
+        toast(`Compra contabilizada. Total: $${Number(out.total).toFixed(2)}`,'ok');
+        closeModal(); render();
+      }catch(e){ toast('Error: '+e.message,'err'); }
+    };
+  }
+}
+
+// ---------- Excepciones ----------
+async function renderExcepciones(content, actions){
+  content.innerHTML = '<div class="empty">Cargando…</div>';
+  const rows = await pg(`exception_queue?select=*&tenant_id=eq.${activeTenantId}&estado=eq.abierta&order=created_at.desc`);
+  if(!rows.length){ content.innerHTML = '<div class="empty">Sin excepciones abiertas para este cliente.</div>'; return; }
+  content.innerHTML = `<table class="grid"><thead><tr><th>Motivo</th><th>Detalle</th><th>Confianza</th><th></th></tr></thead><tbody>` +
+    rows.map(r=>`<tr>
+      <td>${r.motivo}</td><td>${r.detalle||''}</td><td class="mono">${r.score_confianza||'—'}</td>
+      <td><button class="btn small" data-id="${r.id}" data-dte="${r.dte_id}">Resolver</button></td>
+    </tr>`).join('') + '</tbody></table>';
+  content.querySelectorAll('button[data-id]').forEach(b=>{
+    b.onclick = async ()=>{
+      if(b.dataset.dte) await openDteDetail(b.dataset.dte);
+      try{
+        await pg(`exception_queue?id=eq.${b.dataset.id}`, {method:'PATCH', body: JSON.stringify({estado:'resuelta', resuelto_por: profile.full_name||session.user.email, resuelto_at: new Date().toISOString()}), headers:{'Prefer':'return=minimal'}});
+        toast('Excepción marcada como resuelta','ok');
+        render();
+      }catch(e){ toast('Error: '+e.message,'err'); }
+    };
+  });
+}
+
+// ---------- Asientos manuales ----------
+async function renderAsientos(content, actions){
+  actions.innerHTML = `<button class="btn primary" id="new-entry-btn">+ Nuevo asiento</button>`;
+  document.getElementById('new-entry-btn').onclick = openEntryModal;
+  content.innerHTML = '<div class="empty">Cargando…</div>';
+  const entries = await pg(`journal_entries?select=*&tenant_id=eq.${activeTenantId}&order=fecha.desc`);
+  if(!entries.length){ content.innerHTML = '<div class="empty">Sin asientos registrados para este cliente.</div>'; return; }
+  const lines = await pg(`journal_lines?select=entry_id,debe,haber&entry_id=in.(${entries.map(e=>e.id).join(',')})`);
+  const totals = {};
+  lines.forEach(l=>{ totals[l.entry_id] = totals[l.entry_id] || {debe:0,haber:0}; totals[l.entry_id].debe += Number(l.debe); totals[l.entry_id].haber += Number(l.haber); });
+  content.innerHTML = `<table class="grid"><thead><tr><th>Fecha</th><th>Concepto</th><th>Origen</th><th>Debe</th><th>Haber</th><th>Estado</th><th></th></tr></thead><tbody>` +
+    entries.map((e,idx)=>{
+      const t = totals[e.id] || {debe:0,haber:0};
+      return `<tr><td class="mono">${e.fecha}</td><td>${e.concepto||''}</td><td>${e.origen}</td><td class="mono">$${t.debe.toFixed(2)}</td><td class="mono">$${t.haber.toFixed(2)}</td><td><span class="pill ${e.estado==='confirmado'?'clasificado':'excepcion'}">${e.estado}</span></td><td><button class="btn small" data-print-entry="${e.id}" data-print-num="${entries.length-idx}">Imprimir</button></td></tr>`;
+    }).join('') + '</tbody></table>';
+  content.querySelectorAll('button[data-print-entry]').forEach(b=>{
+    b.onclick = ()=> imprimirPartidaPDF(b.dataset.printEntry, b.dataset.printNum);
+  });
+}
+
+function openEntryModal(){
+  const modal = document.getElementById('modal');
+  modal.innerHTML = `
+    <h3>Nuevo asiento manual</h3>
+    <div class="field"><label>Fecha</label><input id="e-fecha" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+    <div class="field"><label>Concepto</label><input id="e-concepto" type="text" placeholder="Ej: Pago de alquiler de local, mes de septiembre"></div>
+    <div id="lines-container"></div>
+    <button class="btn small" id="add-line-btn">+ Agregar línea</button>
+    <div class="balancebar" id="balance-bar">Debe: $0.00 · Haber: $0.00</div>
+    <div class="modalactions">
+      <button class="btn" id="modal-cancel">Cancelar</button>
+      <button class="btn primary" id="modal-save" disabled>Guardar asiento</button>
+    </div>`;
+  document.getElementById('modalbg').style.display='flex';
+  document.getElementById('modal-cancel').onclick = closeModal;
+  document.getElementById('add-line-btn').onclick = addLineRow;
+  document.getElementById('modal-save').onclick = saveEntry;
+  addLineRow(); addLineRow();
+}
+function addLineRow(){
+  const c = document.getElementById('lines-container');
+  const row = document.createElement('div');
+  row.className = 'lineRow';
+  row.innerHTML = `
+    <select class="line-acct">${acctOptions(null)}</select>
+    <input class="line-debe" type="number" step="0.01" placeholder="Debe" value="0">
+    <input class="line-haber" type="number" step="0.01" placeholder="Haber" value="0">
+    <input class="line-tercero" type="text" placeholder="NIT tercero (opcional)">
+    <button class="btn small danger" type="button">×</button>`;
+  row.querySelector('button').onclick = ()=>{ row.remove(); updateBalance(); };
+  row.querySelector('.line-debe').oninput = updateBalance;
+  row.querySelector('.line-haber').oninput = updateBalance;
+  c.appendChild(row);
+  updateBalance();
+}
+function updateBalance(){
+  const rows = document.querySelectorAll('.lineRow');
+  let debe=0, haber=0;
+  rows.forEach(r=>{ debe += parseFloat(r.querySelector('.line-debe').value)||0; haber += parseFloat(r.querySelector('.line-haber').value)||0; });
+  const bar = document.getElementById('balance-bar');
+  const ok = rows.length>=2 && debe===haber && debe>0;
+  bar.textContent = `Debe: $${debe.toFixed(2)} · Haber: $${haber.toFixed(2)}` + (ok?' · Cuadrado':' · Descuadrado');
+  bar.className = 'balancebar ' + (ok?'ok':'bad');
+  document.getElementById('modal-save').disabled = !ok;
+}
+async function saveEntry(){
+  const fecha = document.getElementById('e-fecha').value;
+  const concepto = document.getElementById('e-concepto').value.trim();
+  if(!concepto){ toast('Escribe un concepto para el asiento','err'); return; }
+  const rows = document.querySelectorAll('.lineRow');
+  const lineas = Array.from(rows).map(r=>({
+    cuenta_id: r.querySelector('.line-acct').value || null,
+    debe: parseFloat(r.querySelector('.line-debe').value)||0,
+    haber: parseFloat(r.querySelector('.line-haber').value)||0,
+    tercero_nit: r.querySelector('.line-tercero').value.trim() || null
+  })).filter(l=>l.cuenta_id && (l.debe>0 || l.haber>0));
+  if(lineas.length<2){ toast('Se necesitan al menos 2 líneas con cuenta asignada','err'); return; }
+  try{
+    const created = await pg('journal_entries', {method:'POST', body: JSON.stringify({tenant_id:activeTenantId, fecha, concepto, origen:'manual', estado:'confirmado'}), headers:{'Prefer':'return=representation'}});
+    const entryId = created[0].id;
+    const linesPayload = lineas.map(l=>Object.assign({entry_id:entryId}, l));
+    await pg('journal_lines', {method:'POST', body: JSON.stringify(linesPayload), headers:{'Prefer':'return=minimal'}});
+    toast('Asiento guardado','ok');
+    closeModal(); render();
+  }catch(e){ toast('Error guardando asiento: '+e.message,'err'); }
+}
+
+// ---------- Inventario ----------
+async function renderInventario(content, actions){
+  actions.innerHTML = `<button class="btn primary" id="new-item-btn">+ Nuevo producto</button>`;
+  document.getElementById('new-item-btn').onclick = openInventoryItemModal;
+  content.innerHTML = '<div class="empty">Cargando…</div>';
+  const items = await pg(`inventory_items?select=*&tenant_id=eq.${activeTenantId}&order=nombre.asc`);
+  if(!items.length){ content.innerHTML = '<div class="empty">Sin productos en inventario para este cliente. Crea el primero.</div>'; return; }
+
+  const withValue = items.map(it => ({...it, valor: Number(it.existencia_actual)*Number(it.costo_promedio)}));
+  const totalUnidades = withValue.reduce((s,it)=>s+Number(it.existencia_actual),0);
+  const totalValor = withValue.reduce((s,it)=>s+it.valor,0);
+  const maxValor = Math.max(...withValue.map(it=>it.valor), 0.0001);
+  const sinExistencia = withValue.filter(it=>Number(it.existencia_actual)<=0).length;
+  const ordenado = [...withValue].sort((a,b)=> b.valor - a.valor);
+
+  let html = `
+    <div class="kv">
+      <div class="item"><div class="lbl">Productos</div><div class="val">${items.length}</div></div>
+      <div class="item"><div class="lbl">Unidades totales</div><div class="val">${totalUnidades.toLocaleString(undefined,{maximumFractionDigits:2})}</div></div>
+      <div class="item"><div class="lbl">Valor total en inventario</div><div class="val">$${totalValor.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</div></div>
+    </div>
+    <h3 style="margin:18px 0 10px;font-size:13.5px;color:var(--text-dim);font-weight:600;">Valor por producto</h3>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:22px;">
+      ${ordenado.map(it=>`
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px;">
+            <span>${it.nombre}</span><span class="mono">$${it.valor.toFixed(2)}</span>
+          </div>
+          <div style="background:var(--panel-2);border-radius:4px;height:8px;overflow:hidden;">
+            <div style="background:var(--accent);height:100%;width:${Math.max((it.valor/maxValor)*100,1.5)}%;"></div>
+          </div>
+        </div>`).join('')}
+    </div>
+    <table class="grid"><thead><tr><th>Código</th><th>Producto</th><th>Existencia</th><th>Costo promedio</th><th>Valor en inventario</th><th></th></tr></thead><tbody>` +
+    ordenado.map(it=>`<tr>
+      <td class="mono">${it.codigo||''}</td><td>${it.nombre}</td>
+      <td class="mono">${Number(it.existencia_actual).toFixed(2)} ${it.unidad}</td>
+      <td class="mono">$${Number(it.costo_promedio).toFixed(4)}</td>
+      <td class="mono">$${it.valor.toFixed(2)}</td>
+      <td><button class="btn small" data-kardex="${it.id}" data-nombre="${it.nombre}">Ver Kardex</button> <button class="btn small" data-id="${it.id}" data-nombre="${it.nombre}">+ Entrada</button></td>
+    </tr>`).join('') + '</tbody></table>';
+  content.innerHTML = html;
+  content.querySelectorAll('button[data-id]').forEach(b=> b.onclick = () => openEntradaModal(b.dataset.id, b.dataset.nombre));
+  content.querySelectorAll('button[data-kardex]').forEach(b=> b.onclick = () => openKardexModal(b.dataset.kardex, b.dataset.nombre));
+}
+
+async function openKardexModal(itemId, nombre){
+  const modal = document.getElementById('modal');
+  modal.innerHTML = `<h3>Kardex — ${nombre}</h3><div id="kardex-body"><div class="empty">Cargando…</div></div>
+    <div class="modalactions"><button class="btn" id="modal-cancel">Cerrar</button></div>`;
+  document.getElementById('modalbg').style.display='flex';
+  document.getElementById('modal-cancel').onclick = closeModal;
+  try{
+    const movs = await pg(`inventory_movements?select=*&item_id=eq.${itemId}&order=fecha.asc,created_at.asc`);
+    const body = document.getElementById('kardex-body');
+    if(!movs.length){ body.innerHTML = '<div class="empty">Sin movimientos registrados todavía.</div>'; return; }
+    const tipoLabel = {entrada:'Entrada', salida:'Salida', ajuste:'Ajuste'};
+    const refLabel = {dte:'Venta (DTE)', manual:'Compra manual'};
+    body.innerHTML = `<table class="grid"><thead><tr><th>Fecha</th><th>Tipo</th><th>Cantidad</th><th>Costo unit.</th><th>Costo total</th><th>Saldo cant.</th><th>Costo prom.</th><th>Origen</th></tr></thead><tbody>` +
+      movs.map(m=>`<tr>
+        <td class="mono">${m.fecha}</td>
+        <td><span class="pill ${m.tipo==='entrada'?'clasificado':'excepcion'}">${tipoLabel[m.tipo]||m.tipo}</span></td>
+        <td class="mono">${m.tipo==='salida'?'-':''}${Number(m.cantidad).toFixed(2)}</td>
+        <td class="mono">$${Number(m.costo_unitario).toFixed(4)}</td>
+        <td class="mono">$${Number(m.costo_total).toFixed(2)}</td>
+        <td class="mono">${Number(m.saldo_cantidad).toFixed(2)}</td>
+        <td class="mono">$${Number(m.saldo_costo_promedio).toFixed(4)}</td>
+        <td>${refLabel[m.referencia_tipo]||m.referencia_tipo||''}</td>
+      </tr>`).join('') + '</tbody></table>';
+  }catch(e){
+    document.getElementById('kardex-body').innerHTML = `<div class="empty">Error cargando kardex: ${e.message}</div>`;
+  }
+}
+
+function openInventoryItemModal(){
+  const modal = document.getElementById('modal');
+  modal.innerHTML = `
+    <h3>Nuevo producto</h3>
+    <div class="field"><label>Código (opcional)</label><input id="inv-codigo"></div>
+    <div class="field"><label>Nombre</label><input id="inv-nombre"></div>
+    <div class="field"><label>Unidad</label><input id="inv-unidad" value="unidad"></div>
+    <div class="field"><label>Existencia inicial</label><input id="inv-existencia" type="number" step="0.01" value="0"></div>
+    <div class="field"><label>Costo unitario inicial</label><input id="inv-costo" type="number" step="0.0001" value="0"></div>
+    <div class="field"><label>Cuenta de inventario (Activo) — necesaria para que el valor se refleje en tu contabilidad</label>
+      <select id="inv-cta-inv"><option value="">— no generar asiento contable —</option>${acctOptions(null)}</select>
+    </div>
+    <div class="field"><label>Cuenta de costo de venta (Costo) — se usa cuando vendas este producto</label>
+      <select id="inv-cta-costo"><option value="">—</option>${acctOptions(null)}</select>
+    </div>
+    <div class="field"><label>¿Con qué se pagó esta existencia inicial? (contrapartida) — Banco, Caja o Proveedores</label>
+      <select id="inv-cta-contra"><option value="">— no generar asiento contable —</option>${acctOptions(null)}</select>
+    </div>
+    <p class="hint">Si dejas la cuenta de inventario y la contrapartida vacías, el producto se crea sin afectar tu contabilidad (solo control de cantidades). Si las llenas, se genera el asiento: Debe Inventario / Haber la cuenta que elijas.</p>
+    <div class="modalactions">
+      <button class="btn" id="modal-cancel">Cancelar</button>
+      <button class="btn primary" id="modal-save">Crear producto</button>
+    </div>`;
+  document.getElementById('modalbg').style.display='flex';
+  document.getElementById('modal-cancel').onclick = closeModal;
+  document.getElementById('modal-save').onclick = saveInventoryItem;
+}
+async function saveInventoryItem(){
+  const nombre = document.getElementById('inv-nombre').value.trim();
+  if(!nombre){ toast('El nombre es obligatorio','err'); return; }
+  const existenciaInicial = parseFloat(document.getElementById('inv-existencia').value)||0;
+  const costoInicial = parseFloat(document.getElementById('inv-costo').value)||0;
+  const cuentaContra = document.getElementById('inv-cta-contra').value || null;
+  const payload = {
+    tenant_id: activeTenantId,
+    codigo: document.getElementById('inv-codigo').value.trim() || null,
+    nombre,
+    unidad: document.getElementById('inv-unidad').value.trim() || 'unidad',
+    existencia_actual: 0,
+    costo_promedio: 0,
+    cuenta_inventario_id: document.getElementById('inv-cta-inv').value || null,
+    cuenta_costo_id: document.getElementById('inv-cta-costo').value || null
+  };
+  try{
+    const created = await pg('inventory_items', {method:'POST', body: JSON.stringify(payload), headers:{'Prefer':'return=representation'}});
+    const itemId = created[0].id;
+    if(existenciaInicial > 0){
+      const out = await pg('rpc/registrar_entrada_inventario', {method:'POST', body: JSON.stringify({p_item_id:itemId, p_cantidad:existenciaInicial, p_costo_unitario:costoInicial, p_fecha:new Date().toISOString().slice(0,10), p_cuenta_contrapartida_id:cuentaContra})});
+      if(out.error){ toast('Producto creado, pero: '+out.error,'err'); closeModal(); render(); return; }
+      toast(`Producto creado${out.asiento_generado?' con asiento contable generado':''}`,'ok');
+    } else {
+      toast('Producto creado','ok');
+    }
+    closeModal(); render();
+  }catch(e){ toast('Error: '+e.message,'err'); }
+}
+
+function openEntradaModal(itemId, nombre){
+  const modal = document.getElementById('modal');
+  modal.innerHTML = `
+    <h3>Entrada de inventario — ${nombre}</h3>
+    <div class="field"><label>Fecha</label><input id="ent-fecha" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+    <div class="field"><label>Cantidad</label><input id="ent-cantidad" type="number" step="0.01"></div>
+    <div class="field"><label>Costo unitario de esta compra</label><input id="ent-costo" type="number" step="0.0001"></div>
+    <div class="field"><label>¿Con qué se pagó? (contrapartida) — Banco, Caja o Proveedores</label>
+      <select id="ent-cta-contra"><option value="">— no generar asiento contable —</option>${acctOptions(null)}</select>
+    </div>
+    <p class="hint">El costo promedio del producto se recalcula automáticamente con esta compra. Si eliges la contrapartida, se genera el asiento contable correspondiente.</p>
+    <div class="modalactions">
+      <button class="btn" id="modal-cancel">Cancelar</button>
+      <button class="btn primary" id="modal-save">Registrar entrada</button>
+    </div>`;
+  document.getElementById('modalbg').style.display='flex';
+  document.getElementById('modal-cancel').onclick = closeModal;
+  document.getElementById('modal-save').onclick = async ()=>{
+    const cantidad = parseFloat(document.getElementById('ent-cantidad').value)||0;
+    const costo = parseFloat(document.getElementById('ent-costo').value)||0;
+    const fecha = document.getElementById('ent-fecha').value;
+    const cuentaContra = document.getElementById('ent-cta-contra').value || null;
+    if(cantidad<=0){ toast('La cantidad debe ser mayor a cero','err'); return; }
+    try{
+      const out = await pg('rpc/registrar_entrada_inventario', {method:'POST', body: JSON.stringify({p_item_id:itemId, p_cantidad:cantidad, p_costo_unitario:costo, p_fecha:fecha, p_cuenta_contrapartida_id:cuentaContra})});
+      if(out.error){ toast(out.error,'err'); return; }
+      toast(`Entrada registrada. Nueva existencia: ${Number(out.nueva_existencia).toFixed(2)}${out.asiento_generado?' · asiento contable generado':''}`,'ok');
+      closeModal(); render();
+    }catch(e){ toast('Error: '+e.message,'err'); }
+  };
+}
+
+// ---------- Imprimir partida en PDF ----------
+async function imprimirPartidaPDF(entryId, numeroPartida){
+  try{
+    const entries = await pg(`journal_entries?select=*&id=eq.${entryId}`);
+    const entry = entries[0];
+    const lines = await pg(`journal_lines?select=*,tenant_accounts(codigo,nombre)&entry_id=eq.${entryId}`);
+    const tenant = tenants.find(t=>t.id===activeTenantId);
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    doc.setFontSize(13);
+    doc.setFont(undefined,'bold');
+    doc.text(tenant ? tenant.nombre : 'Empresa', 14, 18);
+    doc.setFontSize(9);
+    doc.setFont(undefined,'normal');
+    doc.text(`NIT: ${tenant ? tenant.nit : ''}`, 14, 24);
+
+    doc.setFontSize(12);
+    doc.setFont(undefined,'bold');
+    doc.text('COMPROBANTE DE DIARIO', 105, 36, {align:'center'});
+    doc.setFontSize(9);
+    doc.setFont(undefined,'normal');
+    doc.text(`Partida N°: ${numeroPartida || '—'}`, 14, 44);
+    doc.text(`Fecha: ${entry.fecha}`, 150, 44);
+    doc.text(`Origen: ${entry.origen}`, 14, 50);
+
+    doc.setFont(undefined,'bold');
+    doc.text('Concepto:', 14, 58);
+    doc.setFont(undefined,'normal');
+    const conceptoLines = doc.splitTextToSize(entry.concepto || '(sin concepto registrado)', 180);
+    doc.text(conceptoLines, 14, 64);
+
+    const startY = 64 + conceptoLines.length*5 + 6;
+    let totDebe=0, totHaber=0;
+    const rows = lines.map(l=>{
+      totDebe += Number(l.debe); totHaber += Number(l.haber);
+      const cta = l.tenant_accounts;
+      return [cta?cta.codigo:'—', cta?cta.nombre:'(sin cuenta)', Number(l.debe)?('$'+Number(l.debe).toFixed(2)):'', Number(l.haber)?('$'+Number(l.haber).toFixed(2)):''];
+    });
+    rows.push(['', 'TOTALES', '$'+totDebe.toFixed(2), '$'+totHaber.toFixed(2)]);
+
+    doc.autoTable({
+      startY,
+      head: [['Código','Cuenta','Debe','Haber']],
+      body: rows,
+      styles: { fontSize: 9 },
+      headStyles: { fillColor: [23,29,38] },
+      footStyles: { fillColor: [230,230,230], textColor: 20, fontStyle:'bold' },
+      didParseCell: (data)=>{ if(data.row.index === rows.length-1) data.cell.styles.fontStyle = 'bold'; }
+    });
+
+    const finalY = doc.lastAutoTable.finalY + 30;
+    doc.setFontSize(9);
+    doc.line(20, finalY, 80, finalY);
+    doc.text('Elaborado por', 30, finalY+5);
+    doc.line(90, finalY, 150, finalY);
+    doc.text('Autorizado por', 100, finalY+5);
+
+    doc.save(`Partida_${entry.fecha}_${(entry.concepto||'sin_concepto').slice(0,25).replace(/[^a-zA-Z0-9]/g,'_')}.pdf`);
+  }catch(e){
+    toast('Error generando el PDF: '+e.message, 'err');
+  }
+}
+
+// ---------- Datos contables base (movimientos confirmados) ----------
+async function loadMovimientos(){
+  const lines = await pg(`journal_lines?select=id,debe,haber,cuenta_id,entry_id,journal_entries!inner(fecha,estado,tenant_id)&journal_entries.tenant_id=eq.${activeTenantId}&journal_entries.estado=eq.confirmado&order=entry_id.asc`);
+  const acctRows = await pg(`tenant_accounts?select=id,codigo,nombre,tipo_niif,naturaleza&tenant_id=eq.${activeTenantId}`);
+  const acctMap = Object.fromEntries(acctRows.map(a=>[a.id,a]));
+  return { lines, acctMap };
+}
+function saldoCuenta(naturaleza, debe, haber){
+  return naturaleza === 'deudora' ? (debe - haber) : (haber - debe);
+}
+
+// ---------- Libro Diario ----------
+async function renderDiario(content, actions){
+  content.innerHTML = '<div class="empty">Cargando…</div>';
+  const { lines, acctMap } = await loadMovimientos();
+  if(!lines.length){ content.innerHTML = '<div class="empty">Sin asientos confirmados para este cliente.</div>'; return; }
+  const byEntry = {};
+  lines.forEach(l=>{
+    if(!byEntry[l.entry_id]) byEntry[l.entry_id] = { fecha: l.journal_entries.fecha, lines: [] };
+    byEntry[l.entry_id].lines.push(l);
+  });
+  const entryIds = Object.keys(byEntry).sort((a,b)=> byEntry[a].fecha.localeCompare(byEntry[b].fecha) || a.localeCompare(b));
+  const entryMetas = await pg(`journal_entries?select=id,concepto&id=in.(${entryIds.join(',')})`);
+  const conceptoMap = Object.fromEntries(entryMetas.map(e=>[e.id, e.concepto]));
+  let html = '';
+  entryIds.forEach((eid, idx)=>{
+    const e = byEntry[eid];
+    let totDebe=0, totHaber=0;
+    html += `<div class="card" style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;"><strong>Partida N° ${idx+1}</strong><span style="display:flex;gap:10px;align-items:center;"><span class="mono">${e.fecha}</span><button class="btn small" data-print-entry="${eid}" data-print-num="${idx+1}">Imprimir PDF</button></span></div>
+      ${conceptoMap[eid] ? `<div class="hint" style="margin-top:2px;">${conceptoMap[eid]}</div>` : ''}
+      <table class="grid" style="margin-top:10px;"><thead><tr><th>Cuenta</th><th>Debe</th><th>Haber</th></tr></thead><tbody>` +
+      e.lines.map(l=>{
+        const a = acctMap[l.cuenta_id] || {codigo:'—',nombre:'(sin cuenta)'};
+        totDebe += Number(l.debe); totHaber += Number(l.haber);
+        return `<tr><td>${a.codigo} · ${a.nombre}</td><td class="mono">${Number(l.debe)?'$'+Number(l.debe).toFixed(2):''}</td><td class="mono">${Number(l.haber)?'$'+Number(l.haber).toFixed(2):''}</td></tr>`;
+      }).join('') +
+      `<tr><td><strong>Totales</strong></td><td class="mono"><strong>$${totDebe.toFixed(2)}</strong></td><td class="mono"><strong>$${totHaber.toFixed(2)}</strong></td></tr>` +
+      '</tbody></table></div>';
+  });
+  content.innerHTML = html;
+  content.querySelectorAll('button[data-print-entry]').forEach(b=>{
+    b.onclick = ()=> imprimirPartidaPDF(b.dataset.printEntry, b.dataset.printNum);
+  });
+}
+
+// ---------- Libro Mayor ----------
+async function renderMayor(content, actions){
+  content.innerHTML = '<div class="empty">Cargando…</div>';
+  const { lines, acctMap } = await loadMovimientos();
+  const acctIdsWithMovs = [...new Set(lines.map(l=>l.cuenta_id))];
+  const options = acctIdsWithMovs.map(id=>{
+    const a = acctMap[id]; if(!a) return '';
+    return `<option value="${id}">${a.codigo} · ${a.nombre}</option>`;
+  }).join('');
+  content.innerHTML = `
+    <div class="field" style="max-width:360px;"><label>Cuenta</label><select id="mayor-acct">${options || '<option value="">Sin movimientos</option>'}</select></div>
+    <div id="mayor-table"></div>`;
+  function paint(){
+    const acctId = document.getElementById('mayor-acct').value;
+    const a = acctMap[acctId];
+    const rows = lines.filter(l=>l.cuenta_id===acctId).sort((x,y)=> x.journal_entries.fecha.localeCompare(y.journal_entries.fecha));
+    let saldo = 0;
+    let html = `<table class="grid"><thead><tr><th>Fecha</th><th>Debe</th><th>Haber</th><th>Saldo</th></tr></thead><tbody>`;
+    rows.forEach(l=>{
+      saldo += saldoCuenta(a.naturaleza, Number(l.debe), Number(l.haber));
+      html += `<tr><td class="mono">${l.journal_entries.fecha}</td><td class="mono">${Number(l.debe)?'$'+Number(l.debe).toFixed(2):''}</td><td class="mono">${Number(l.haber)?'$'+Number(l.haber).toFixed(2):''}</td><td class="mono">$${saldo.toFixed(2)}</td></tr>`;
+    });
+    html += '</tbody></table>';
+    if(!rows.length) html = '<div class="empty">Esta cuenta no tiene movimientos.</div>';
+    document.getElementById('mayor-table').innerHTML = html;
+  }
+  if(acctIdsWithMovs.length){ document.getElementById('mayor-acct').onchange = paint; paint(); }
+}
+
+// ---------- Balanza de comprobación ----------
+async function computeBalanza(){
+  const { lines, acctMap } = await loadMovimientos();
+  const agg = {};
+  lines.forEach(l=>{
+    if(!agg[l.cuenta_id]) agg[l.cuenta_id] = { debe:0, haber:0 };
+    agg[l.cuenta_id].debe += Number(l.debe);
+    agg[l.cuenta_id].haber += Number(l.haber);
+  });
+  const rows = Object.entries(agg).map(([cid,t])=>{
+    const a = acctMap[cid] || {codigo:'—',nombre:'(sin cuenta)',naturaleza:'deudora',tipo_niif:''};
+    return { cuenta: a, debe:t.debe, haber:t.haber, saldo: saldoCuenta(a.naturaleza, t.debe, t.haber) };
+  }).sort((x,y)=> x.cuenta.codigo.localeCompare(y.cuenta.codigo));
+  return rows;
+}
+async function renderBalanza(content, actions){
+  content.innerHTML = '<div class="empty">Cargando…</div>';
+  const rows = await computeBalanza();
+  if(!rows.length){ content.innerHTML = '<div class="empty">Sin movimientos para calcular la balanza.</div>'; return; }
+  let totDebe=0, totHaber=0;
+  let html = `<table class="grid"><thead><tr><th>Código</th><th>Cuenta</th><th>Debe</th><th>Haber</th><th>Saldo</th><th>Naturaleza</th></tr></thead><tbody>`;
+  rows.forEach(r=>{
+    totDebe += r.debe; totHaber += r.haber;
+    html += `<tr><td class="mono">${r.cuenta.codigo}</td><td>${r.cuenta.nombre}</td><td class="mono">$${r.debe.toFixed(2)}</td><td class="mono">$${r.haber.toFixed(2)}</td><td class="mono">$${r.saldo.toFixed(2)}</td><td>${r.cuenta.naturaleza||''}</td></tr>`;
+  });
+  html += `<tr><td colspan="2"><strong>Totales</strong></td><td class="mono"><strong>$${totDebe.toFixed(2)}</strong></td><td class="mono"><strong>$${totHaber.toFixed(2)}</strong></td><td colspan="2"></td></tr>`;
+  html += '</tbody></table>';
+  const cuadrada = Math.abs(totDebe-totHaber) < 0.005;
+  html = `<div class="balancebar ${cuadrada?'ok':'bad'}" style="border-top:none;margin-top:0;margin-bottom:14px;">${cuadrada?'Balanza cuadrada':'Balanza descuadrada — revisa los asientos'}</div>` + html;
+  content.innerHTML = html;
+}
+
+// ---------- Estados financieros ----------
+async function renderEstados(content, actions){
+  content.innerHTML = '<div class="empty">Cargando…</div>';
+  const rows = await computeBalanza();
+  if(!rows.length){ content.innerHTML = '<div class="empty">Sin movimientos para generar estados financieros.</div>'; return; }
+  const sum = (tipo) => rows.filter(r=>r.cuenta.tipo_niif===tipo).reduce((s,r)=>s+r.saldo,0);
+  const ingresos = sum('ingreso');
+  const costos = sum('costo');
+  const gastos = sum('gasto');
+  const utilidad = ingresos - costos - gastos;
+  const activo = sum('activo');
+  const pasivo = sum('pasivo');
+  const patrimonio = sum('patrimonio') + utilidad;
+  const cuadrado = Math.abs(activo - (pasivo + patrimonio)) < 0.005;
+
+  const rowsByTipo = (tipo) => rows.filter(r=>r.cuenta.tipo_niif===tipo && Math.abs(r.saldo)>0.004);
+  const tableFor = (tipo) => rowsByTipo(tipo).map(r=>`<tr><td>${r.cuenta.codigo} · ${r.cuenta.nombre}</td><td class="mono">$${r.saldo.toFixed(2)}</td></tr>`).join('') || '<tr><td colspan="2" class="hint">Sin movimientos</td></tr>';
+
+  content.innerHTML = `
+    <h3 style="margin-top:0;">Estado de Resultados</h3>
+    <table class="grid"><tbody>
+      <tr><td><strong>Ingresos</strong></td><td class="mono"><strong>$${ingresos.toFixed(2)}</strong></td></tr>
+      ${tableFor('ingreso')}
+      <tr><td><strong>(–) Costos</strong></td><td class="mono"><strong>$${costos.toFixed(2)}</strong></td></tr>
+      ${tableFor('costo')}
+      <tr><td><strong>(–) Gastos</strong></td><td class="mono"><strong>$${gastos.toFixed(2)}</strong></td></tr>
+      ${tableFor('gasto')}
+      <tr><td><strong>Utilidad del ejercicio</strong></td><td class="mono"><strong>$${utilidad.toFixed(2)}</strong></td></tr>
+    </tbody></table>
+
+    <h3 style="margin-top:24px;">Balance General</h3>
+    <div class="kv">
+      <div class="item"><div class="lbl">Activo</div><div class="val">$${activo.toFixed(2)}</div></div>
+      <div class="item"><div class="lbl">Pasivo</div><div class="val">$${pasivo.toFixed(2)}</div></div>
+      <div class="item"><div class="lbl">Patrimonio</div><div class="val">$${patrimonio.toFixed(2)}</div></div>
+    </div>
+    <div class="balancebar ${cuadrado?'ok':'bad'}">${cuadrado?'Activo = Pasivo + Patrimonio · cuadrado':'Descuadre en el balance — revisa los asientos'}</div>
+    <table class="grid" style="margin-top:14px;"><thead><tr><th>Cuenta</th><th>Saldo</th></tr></thead><tbody>
+      <tr><td colspan="2"><strong>Activo</strong></td></tr>${tableFor('activo')}
+      <tr><td colspan="2"><strong>Pasivo</strong></td></tr>${tableFor('pasivo')}
+      <tr><td colspan="2"><strong>Patrimonio</strong></td></tr>${tableFor('patrimonio')}
+    </tbody></table>
+    <p class="hint">Estos estados se calculan a partir de los asientos confirmados en el sistema (manuales y los que generes desde documentos DTE). No incluyen saldos de apertura si vienes de otro sistema — dímelo si necesitas cargarlos.</p>
+  `;
+}
+
+// ---------- Saldos de apertura ----------
+async function renderApertura(content, actions){
+  content.innerHTML = '<div class="empty">Cargando…</div>';
+  const existing = await pg(`journal_entries?select=id,fecha&tenant_id=eq.${activeTenantId}&origen=eq.apertura`);
+  const cuentas = await pg(`tenant_accounts?select=id,codigo,nombre,naturaleza,tipo_niif&tenant_id=eq.${activeTenantId}&es_movimiento=eq.true&tipo_niif=in.(activo,pasivo,patrimonio)&order=codigo.asc`);
+  if(!cuentas.length){ content.innerHTML = '<div class="empty">Este cliente no tiene plan de cuentas cargado todavía.</div>'; return; }
+
+  let existingLines = {};
+  if(existing.length){
+    const lns = await pg(`journal_lines?select=cuenta_id,debe,haber&entry_id=eq.${existing[0].id}`);
+    lns.forEach(l=>{ existingLines[l.cuenta_id] = l; });
+  }
+
+  content.innerHTML = `
+    ${existing.length ? `<div class="warn-box" style="background:rgba(216,166,87,.1);border:1px solid rgba(216,166,87,.35);color:var(--warn);padding:10px 12px;border-radius:6px;font-size:12.5px;margin-bottom:16px;">Ya existe un asiento de apertura (${existing[0].fecha}) para este cliente. Si guardas de nuevo, se reemplazará por completo.</div>` : ''}
+    <div class="field" style="max-width:220px;"><label>Fecha de corte</label><input id="ap-fecha" type="date" value="${existing.length ? existing[0].fecha : '2025-12-31'}"></div>
+    <input type="file" id="ap-file" accept=".xlsx,.xls" style="display:none;">
+    <button class="btn" id="ap-import-btn" style="margin-bottom:14px;">Importar desde Excel</button>
+    <table class="grid"><thead><tr><th>Código</th><th>Cuenta</th><th>Naturaleza</th><th>Debe</th><th>Haber</th></tr></thead><tbody>
+    ${cuentas.map(c=>{
+      const ex = existingLines[c.id];
+      return `<tr>
+        <td class="mono">${c.codigo}</td><td>${c.nombre}</td><td>${c.naturaleza}</td>
+        <td><input class="ap-debe" data-acct="${c.id}" type="number" step="0.01" style="width:110px;background:var(--panel-2);border:1px solid var(--line);color:var(--text);padding:5px 7px;border-radius:5px;" value="${ex?Number(ex.debe):''}"></td>
+        <td><input class="ap-haber" data-acct="${c.id}" type="number" step="0.01" style="width:110px;background:var(--panel-2);border:1px solid var(--line);color:var(--text);padding:5px 7px;border-radius:5px;" value="${ex?Number(ex.haber):''}"></td>
+      </tr>`;
+    }).join('')}
+    </tbody></table>
+    <div class="balancebar" id="ap-balance">Debe: $0.00 · Haber: $0.00</div>
+    <button class="btn primary" id="ap-save" style="margin-top:10px;" disabled>${existing.length?'Reemplazar saldos de apertura':'Guardar saldos de apertura'}</button>
+  `;
+  function recalc(){
+    let debe=0, haber=0;
+    content.querySelectorAll('.ap-debe').forEach(i=> debe += parseFloat(i.value)||0);
+    content.querySelectorAll('.ap-haber').forEach(i=> haber += parseFloat(i.value)||0);
+    const ok = debe===haber && debe>0;
+    const bar = document.getElementById('ap-balance');
+    bar.textContent = `Debe: $${debe.toFixed(2)} · Haber: $${haber.toFixed(2)}` + (ok?' · Cuadrado':' · Descuadrado');
+    bar.className = 'balancebar ' + (ok?'ok':'bad');
+    document.getElementById('ap-save').disabled = !ok;
+  }
+  content.querySelectorAll('.ap-debe,.ap-haber').forEach(i=> i.oninput = recalc);
+  recalc();
+  document.getElementById('ap-save').onclick = () => saveApertura(existing[0]);
+  document.getElementById('ap-import-btn').onclick = () => document.getElementById('ap-file').click();
+  document.getElementById('ap-file').onchange = (e) => handleAperturaExcel(e, cuentas, recalc);
+}
+
+function handleAperturaExcel(e, cuentas, recalc){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (evt) => {
+    try{
+      const wb = XLSX.read(evt.target.result, {type:'array'});
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet, {header:1});
+      const codigoToId = {};
+      cuentas.forEach(c => codigoToId[String(c.codigo)] = c.id);
+      let matched = 0;
+      rows.forEach(row => {
+        const codigo = row[0] ? String(row[0]).trim() : null;
+        if(!codigo || !codigoToId[codigo]) return;
+        const debe = parseFloat(row[3]) || 0;
+        const haber = parseFloat(row[4]) || 0;
+        const debeInput = document.querySelector(`.ap-debe[data-acct="${codigoToId[codigo]}"]`);
+        const haberInput = document.querySelector(`.ap-haber[data-acct="${codigoToId[codigo]}"]`);
+        if(debeInput){ debeInput.value = debe || ''; matched++; }
+        if(haberInput){ haberInput.value = haber || ''; }
+      });
+      recalc();
+      toast(`Se importaron ${matched} cuentas desde el Excel`, 'ok');
+    }catch(err){
+      toast('No se pudo leer el archivo: '+err.message, 'err');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+  e.target.value = '';
+}
+
+async function saveApertura(existingEntry){
+  const fecha = document.getElementById('ap-fecha').value;
+  const lineas = [];
+  document.querySelectorAll('.ap-debe').forEach(i=>{
+    const acct = i.dataset.acct;
+    const debe = parseFloat(i.value)||0;
+    const haberInput = document.querySelector(`.ap-haber[data-acct="${acct}"]`);
+    const haber = parseFloat(haberInput.value)||0;
+    if(debe>0 || haber>0) lineas.push({ cuenta_id: acct, debe, haber });
+  });
+  if(lineas.length<1){ toast('Ingresa al menos un saldo','err'); return; }
+  try{
+    if(existingEntry){
+      await pg(`journal_lines?entry_id=eq.${existingEntry.id}`, { method:'DELETE' });
+      await pg(`journal_entries?id=eq.${existingEntry.id}`, { method:'PATCH', body: JSON.stringify({fecha}), headers:{'Prefer':'return=minimal'} });
+      await pg('journal_lines', { method:'POST', body: JSON.stringify(lineas.map(l=>Object.assign({entry_id:existingEntry.id}, l))), headers:{'Prefer':'return=minimal'} });
+    } else {
+      const created = await pg('journal_entries', { method:'POST', body: JSON.stringify({tenant_id:activeTenantId, fecha, origen:'apertura', estado:'confirmado'}), headers:{'Prefer':'return=representation'} });
+      const entryId = created[0].id;
+      await pg('journal_lines', { method:'POST', body: JSON.stringify(lineas.map(l=>Object.assign({entry_id:entryId}, l))), headers:{'Prefer':'return=minimal'} });
+    }
+    toast('Saldos de apertura guardados','ok');
+    render();
+  }catch(e){ toast('Error guardando saldos de apertura: '+e.message,'err'); }
+}
+
+// ---------- Libros de IVA (Compras / Ventas) ----------
+async function loadDteConItems(filterFn){
+  const docs = await pg(`dte_documents?select=*&tenant_id=eq.${activeTenantId}&order=fecha_emision.asc`);
+  const filtered = docs.filter(filterFn);
+  if(!filtered.length) return [];
+  const ids = filtered.map(d=>d.id);
+  const items = await pg(`dte_items?select=dte_id,venta_gravada,venta_exenta&dte_id=in.(${ids.join(',')})`);
+  const sums = {};
+  items.forEach(it=>{
+    if(!sums[it.dte_id]) sums[it.dte_id] = {gravada:0, exenta:0};
+    sums[it.dte_id].gravada += Number(it.venta_gravada)||0;
+    sums[it.dte_id].exenta += Number(it.venta_exenta)||0;
+  });
+  return filtered.map(d=>{
+    const s = sums[d.id] || {gravada:0, exenta:0};
+    const iva = s.gravada * 0.13;
+    return { ...d, gravada: s.gravada, exenta: s.exenta, iva, total: s.gravada + s.exenta + iva };
+  });
+}
+function currentTenantNit(){
+  const t = tenants.find(x=>x.id===activeTenantId);
+  return t ? t.nit : null;
+}
+
+async function renderLibroCompras(content, actions){
+  content.innerHTML = '<div class="empty">Cargando…</div>';
+  const nit = currentTenantNit();
+  const rows = await loadDteConItems(d => d.nit_receptor === nit);
+  if(!rows.length){ content.innerHTML = '<div class="empty">Sin compras registradas para este cliente (documentos donde su NIT aparece como receptor).</div>'; return; }
+  let tE=0,tG=0,tI=0,tT=0;
+  let html = `<p class="hint">Se listan los documentos DTE donde el NIT de este cliente (${nit||'—'}) aparece como receptor.</p>
+    <table class="grid"><thead><tr><th>Fecha</th><th>N° Documento</th><th>Proveedor</th><th>NIT/NRC</th><th>Exentas</th><th>Gravadas</th><th>IVA Crédito Fiscal</th><th>Total</th></tr></thead><tbody>`;
+  rows.forEach(d=>{
+    tE+=d.exenta; tG+=d.gravada; tI+=d.iva; tT+=d.total;
+    html += `<tr><td class="mono">${d.fecha_emision}</td><td class="mono">${d.numero_control||''}</td><td>${d.nombre_emisor||''}</td><td class="mono">${d.nit_emisor||''}</td><td class="mono">$${d.exenta.toFixed(2)}</td><td class="mono">$${d.gravada.toFixed(2)}</td><td class="mono">$${d.iva.toFixed(2)}</td><td class="mono">$${d.total.toFixed(2)}</td></tr>`;
+  });
+  html += `<tr><td colspan="4"><strong>Totales</strong></td><td class="mono"><strong>$${tE.toFixed(2)}</strong></td><td class="mono"><strong>$${tG.toFixed(2)}</strong></td><td class="mono"><strong>$${tI.toFixed(2)}</strong></td><td class="mono"><strong>$${tT.toFixed(2)}</strong></td></tr>`;
+  html += '</tbody></table>';
+  content.innerHTML = html;
+}
+
+async function renderLibroVentasCCF(content, actions){
+  content.innerHTML = '<div class="empty">Cargando…</div>';
+  const nit = currentTenantNit();
+  const rows = await loadDteConItems(d => d.nit_emisor === nit && d.tipo_dte === '03');
+  if(!rows.length){ content.innerHTML = `<div class="empty">Sin ventas con crédito fiscal registradas para este cliente (NIT ${nit||'—'}).</div>`; return; }
+  let tE=0,tG=0,tI=0,tT=0;
+  let html = `<p class="hint">Libro de Ventas a Contribuyentes (Comprobante de Crédito Fiscal) — NIT emisor: ${nit||'—'}.</p>
+    <table class="grid"><thead><tr><th>Fecha</th><th>N° Documento</th><th>NRC/NIT Cliente</th><th>Nombre Cliente</th><th>Ventas Exentas</th><th>Ventas Gravadas</th><th>Débito Fiscal</th><th>Ventas Totales</th></tr></thead><tbody>`;
+  rows.forEach(d=>{
+    tE+=d.exenta; tG+=d.gravada; tI+=d.iva; tT+=d.total;
+    html += `<tr><td class="mono">${d.fecha_emision}</td><td class="mono">${d.numero_control||''}</td><td class="mono">${d.nit_receptor||''}</td><td>${d.nombre_receptor||''}</td><td class="mono">$${d.exenta.toFixed(2)}</td><td class="mono">$${d.gravada.toFixed(2)}</td><td class="mono">$${d.iva.toFixed(2)}</td><td class="mono">$${d.total.toFixed(2)}</td></tr>`;
+  });
+  html += `<tr><td colspan="4"><strong>TOTAL DEL PERÍODO</strong></td><td class="mono"><strong>$${tE.toFixed(2)}</strong></td><td class="mono"><strong>$${tG.toFixed(2)}</strong></td><td class="mono"><strong>$${tI.toFixed(2)}</strong></td><td class="mono"><strong>$${tT.toFixed(2)}</strong></td></tr>`;
+  html += '</tbody></table>';
+  content.innerHTML = html;
+}
+
+function ordenarCorrelativos(nums){
+  const limpios = nums.filter(n=>n);
+  return limpios.sort((a,b)=>{
+    const na = parseInt(String(a).replace(/\D/g,''),10);
+    const nb = parseInt(String(b).replace(/\D/g,''),10);
+    if(!isNaN(na) && !isNaN(nb)) return na-nb;
+    return String(a).localeCompare(String(b));
+  });
+}
+
+async function renderLibroVentasCF(content, actions){
+  content.innerHTML = '<div class="empty">Cargando…</div>';
+  const nit = currentTenantNit();
+  const rows = await loadDteConItems(d => d.nit_emisor === nit && d.tipo_dte === '01');
+  if(!rows.length){ content.innerHTML = `<div class="empty">Sin ventas a consumidor final registradas para este cliente (NIT ${nit||'—'}).</div>`; return; }
+
+  const porDia = {};
+  rows.forEach(d=>{
+    if(!porDia[d.fecha_emision]) porDia[d.fecha_emision] = { correlativos: [], exenta:0, gravadaConIva:0 };
+    const g = porDia[d.fecha_emision];
+    g.correlativos.push(d.numero_control);
+    g.exenta += d.exenta;
+    g.gravadaConIva += d.gravada + d.iva;
+  });
+  const fechas = Object.keys(porDia).sort();
+  let tE=0, tG=0, tT=0;
+  let html = `<p class="hint">Libro de Ventas a Consumidor Final — agrupado por día según formato de Hacienda. NIT emisor: ${nit||'—'}.</p>
+    <table class="grid"><thead><tr><th>Fecha</th><th>Del N° al N°</th><th>Ventas Exentas</th><th>Ventas Gravadas (IVA incluido)</th><th>Total Ventas del Día</th></tr></thead><tbody>`;
+  fechas.forEach(fecha=>{
+    const g = porDia[fecha];
+    const ord = ordenarCorrelativos(g.correlativos);
+    const rango = ord.length ? (ord[0]===ord[ord.length-1] ? ord[0] : `${ord[0]} al ${ord[ord.length-1]}`) : '—';
+    const totalDia = g.exenta + g.gravadaConIva;
+    tE += g.exenta; tG += g.gravadaConIva; tT += totalDia;
+    html += `<tr><td class="mono">${fecha}</td><td class="mono">${rango}</td><td class="mono">$${g.exenta.toFixed(2)}</td><td class="mono">$${g.gravadaConIva.toFixed(2)}</td><td class="mono">$${totalDia.toFixed(2)}</td></tr>`;
+  });
+  html += `<tr><td colspan="2"><strong>TOTAL DEL PERÍODO</strong></td><td class="mono"><strong>$${tE.toFixed(2)}</strong></td><td class="mono"><strong>$${tG.toFixed(2)}</strong></td><td class="mono"><strong>$${tT.toFixed(2)}</strong></td></tr>`;
+  html += '</tbody></table>';
+  content.innerHTML = html;
+}
+
+// ---------- Plan de cuentas ----------
+// ---------- Reglas de Clasificación (palabras clave por giro del cliente) ----------
+async function renderReglas(content, actions){
+  actions.innerHTML = `<button class="btn primary" id="new-regla-btn">+ Nueva regla</button>`;
+  document.getElementById('new-regla-btn').onclick = openReglaModal;
+  content.innerHTML = '<div class="empty">Cargando…</div>';
+  const reglas = await pg(`keyword_rules?select=*&tenant_id=eq.${activeTenantId}&order=prioridad.desc`);
+  const provRules = await pg(`provider_rules?select=*,tenant_accounts(codigo,nombre)&tenant_id=eq.${activeTenantId}&order=veces_usada.desc`);
+  let html = `<p class="hint">Estas reglas se usan para sugerir la cuenta contable automáticamente cuando subes un DTE de compra, según el giro de este cliente. Puedes cambiar la sugerencia siempre que quieras.</p>`;
+  html += `<h3 style="margin:16px 0 8px;font-size:13.5px;color:var(--text-dim);">Palabras clave (configuradas por ti)</h3>`;
+  if(!reglas.length){
+    html += '<div class="empty">Sin palabras clave configuradas todavía para este cliente.</div>';
+  } else {
+    const cuentaMap = Object.fromEntries(accounts.map(a=>[a.codigo,a]));
+    html += `<table class="grid"><thead><tr><th>Palabra clave</th><th>Cuenta</th><th>Prioridad</th><th></th></tr></thead><tbody>` +
+      reglas.map(r=>{
+        const cta = cuentaMap[r.cuenta_codigo];
+        return `<tr><td>${r.keyword}</td><td class="mono">${r.cuenta_codigo}${cta?' · '+cta.nombre:' (cuenta no encontrada)'}</td><td class="mono">${r.prioridad}</td><td><button class="btn small danger" data-del="${r.id}">Borrar</button></td></tr>`;
+      }).join('') + '</tbody></table>';
+  }
+  html += `<h3 style="margin:22px 0 8px;font-size:13.5px;color:var(--text-dim);">Aprendidas por proveedor (automático)</h3>`;
+  if(!provRules.length){
+    html += '<div class="empty">Todavía no hay reglas aprendidas — se crean solas cada vez que clasificas un ítem de un DTE.</div>';
+  } else {
+    html += `<table class="grid"><thead><tr><th>NIT Proveedor</th><th>Código catálogo</th><th>Cuenta</th><th>Veces usada</th></tr></thead><tbody>` +
+      provRules.map(r=>`<tr><td class="mono">${r.contraparte_nit}</td><td class="mono">${r.codigo_cat||''}</td><td>${r.tenant_accounts?r.tenant_accounts.codigo+' · '+r.tenant_accounts.nombre:''}</td><td class="mono">${r.veces_usada}</td></tr>`).join('') + '</tbody></table>';
+  }
+  content.innerHTML = html;
+  content.querySelectorAll('button[data-del]').forEach(b=>{
+    b.onclick = async ()=>{
+      if(!confirm('¿Borrar esta palabra clave?')) return;
+      try{ await pg(`keyword_rules?id=eq.${b.dataset.del}`, {method:'DELETE'}); render(); }
+      catch(e){ toast('Error: '+e.message,'err'); }
+    };
+  });
+}
+function openReglaModal(){
+  const modal = document.getElementById('modal');
+  modal.innerHTML = `
+    <h3>Nueva palabra clave</h3>
+    <p class="hint">Cuando la descripción de un ítem comprado contenga esta palabra, se sugerirá automáticamente la cuenta elegida.</p>
+    <div class="field"><label>Palabra clave (ej: "mascarilla", "combustible", "lija")</label><input id="regla-keyword"></div>
+    <div class="field"><label>Cuenta contable a sugerir</label><select id="regla-cuenta">${acctOptions(null)}</select></div>
+    <div class="field"><label>Prioridad (mayor número = se revisa primero)</label><input id="regla-prioridad" type="number" value="1"></div>
+    <div class="modalactions">
+      <button class="btn" id="modal-cancel">Cancelar</button>
+      <button class="btn primary" id="modal-save">Guardar regla</button>
+    </div>`;
+  document.getElementById('modalbg').style.display='flex';
+  document.getElementById('modal-cancel').onclick = closeModal;
+  document.getElementById('modal-save').onclick = async ()=>{
+    const keyword = document.getElementById('regla-keyword').value.trim();
+    const cuentaId = document.getElementById('regla-cuenta').value;
+    const prioridad = parseInt(document.getElementById('regla-prioridad').value)||1;
+    if(!keyword || !cuentaId){ toast('Completa la palabra clave y la cuenta','err'); return; }
+    const cuenta = accounts.find(a=>a.id===cuentaId);
+    try{
+      await pg('keyword_rules', {method:'POST', body: JSON.stringify({tenant_id: activeTenantId, keyword, cuenta_codigo: cuenta.codigo, prioridad}), headers:{'Prefer':'return=minimal'}});
+      toast('Regla guardada','ok');
+      closeModal(); render();
+    }catch(e){ toast('Error: '+e.message,'err'); }
+  };
+}
+
+async function renderComprasConfig(content, actions){
+  content.innerHTML = '<div class="empty">Cargando…</div>';
+  const rows = await pg(`tenant_purchases_config?select=*&tenant_id=eq.${activeTenantId}`);
+  const cfg = rows[0] || {};
+  content.innerHTML = `
+    <p class="hint">Cuenta que se usa para el IVA que pagas en tus compras (IVA Crédito Fiscal). Se aplica automáticamente al generar el asiento de cada compra gravada.</p>
+    <div class="field"><label>Cuenta de IVA Crédito Fiscal (Activo)</label><select id="cfgc-iva">${acctOptions(cfg.cuenta_iva_credito_id)}</select></div>
+    <button class="btn primary" id="cfgc-save">Guardar configuración</button>
+  `;
+  document.getElementById('cfgc-save').onclick = async ()=>{
+    const payload = {
+      tenant_id: activeTenantId,
+      cuenta_iva_credito_id: document.getElementById('cfgc-iva').value || null,
+      updated_at: new Date().toISOString()
+    };
+    try{
+      await pg('tenant_purchases_config', {method:'POST', body: JSON.stringify(payload), headers:{'Prefer':'resolution=merge-duplicates,return=minimal'}});
+      toast('Configuración de compras guardada','ok');
+    }catch(e){ toast('Error: '+e.message,'err'); }
+  };
+}
+
+async function renderCuentas(content, actions){
+  content.innerHTML = '<div class="empty">Cargando…</div>';
+  const rows = await pg(`tenant_accounts?select=*&tenant_id=eq.${activeTenantId}&order=codigo.asc`);
+  if(!rows.length){ content.innerHTML = '<div class="empty">Este cliente no tiene plan de cuentas. Ve a "Clientes" y cárgalo.</div>'; return; }
+  const kv = {activo:0,pasivo:0,patrimonio:0,ingreso:0,gasto:0,costo:0};
+  rows.forEach(r=>{ if(kv[r.tipo_niif]!==undefined) kv[r.tipo_niif]++; });
+  content.innerHTML = `<div class="kv">` + Object.entries(kv).map(([k,v])=>`<div class="item"><div class="lbl">${k}</div><div class="val">${v}</div></div>`).join('') + `</div>` +
+    `<table class="grid"><thead><tr><th>Código</th><th>Nombre</th><th>Tipo</th><th>Naturaleza</th><th>Nivel</th><th>Movimiento</th></tr></thead><tbody>` +
+    rows.map(r=>`<tr><td class="mono">${r.codigo}</td><td>${r.nombre}</td><td>${r.tipo_niif}</td><td>${r.naturaleza||''}</td><td>${r.nivel||''}</td><td>${r.es_movimiento?'sí':'no'}</td></tr>`).join('') +
+    '</tbody></table>';
+}
+
+// ---------- Modal helpers ----------
+function closeModal(){ document.getElementById('modalbg').style.display='none'; }
+// Nota: se quitó el cierre automático al hacer clic fuera del formulario — causaba que se cerrara
+// sin querer y sin guardar. Ahora el modal solo se cierra con los botones "Cancelar"/"Cerrar".
+
+function openChangePasswordModal(){
+  const modal = document.getElementById('modal');
+  modal.innerHTML = `
+    <h3>Cambiar mi contraseña</h3>
+    <div class="field"><label>Nueva contraseña (mínimo 8 caracteres)</label><input id="newpass1" type="password"></div>
+    <div class="field"><label>Confirmar nueva contraseña</label><input id="newpass2" type="password"></div>
+    <div id="changepass-error" style="color:var(--danger);font-size:12.5px;display:none;margin-bottom:8px;"></div>
+    <div class="modalactions">
+      <button class="btn" id="modal-cancel">Cancelar</button>
+      <button class="btn primary" id="modal-save-pass">Guardar</button>
+    </div>`;
+  document.getElementById('modalbg').style.display='flex';
+  document.getElementById('modal-cancel').onclick = closeModal;
+  document.getElementById('modal-save-pass').onclick = submitPasswordChange;
+}
+async function submitPasswordChange(){
+  const p1=document.getElementById('newpass1').value, p2=document.getElementById('newpass2').value;
+  const errEl=document.getElementById('changepass-error'); errEl.style.display='none';
+  if(p1.length<8){ errEl.textContent='Debe tener al menos 8 caracteres.'; errEl.style.display='block'; return; }
+  if(p1!==p2){ errEl.textContent='No coinciden.'; errEl.style.display='block'; return; }
+  try{
+    const res = await fetch(SUPABASE_URL+'/auth/v1/user',{method:'PUT',headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({password:p1})});
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error_description||data.msg||'No se pudo cambiar');
+    closeModal(); toast('Contraseña actualizada','ok');
+  }catch(e){ errEl.textContent=e.message; errEl.style.display='block'; }
+}
+
+boot();
+</script>
+</body>
+</html>
